@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 380" width="1000" height="380" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="14">
+<rect x=".5" y=".5" width="999" height="379" rx="14" fill="#fdfcf9" stroke="#dad6cc"/>
+<text x="28" y="40" font-size="19" font-weight="700" fill="#16171b">Task 1 · Model nhỏ hơn chưa chắc có KV nhỏ hơn</text>
+<text x="28" y="63" font-size="14" fill="#41454d">Qwen3 dùng GQA với 8 KV head ở mọi cỡ: số layer quyết định KV, không phải số tham số.</text>
+<text x="60.0" y="96.0" font-size="14" fill="#6d3fd1" font-weight="700" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >bytes / token (f16)  =  2 × layers × kv_heads × head_dim × 2</text>
+<rect x="60" y="219.5" width="100" height="76.5" rx="6" fill="#6d3fd1" opacity="0.50"/>
+<text x="110.0" y="193.5" font-size="15" fill="#16171b" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >114.688</text>
+<text x="110.0" y="210.5" font-size="12" fill="#41454d" font-weight="400" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >28L × 8 × 128</text>
+<text x="110.0" y="316.0" font-size="15" fill="#16171b" font-weight="700" text-anchor="middle" >0.6B</text>
+<text x="110.0" y="334.0" font-size="12" fill="#6b7079" font-weight="400" text-anchor="middle" >3.584 MiB @32k</text>
+<rect x="186" y="219.5" width="100" height="76.5" rx="6" fill="#6d3fd1" opacity="0.60"/>
+<text x="236.0" y="193.5" font-size="15" fill="#16171b" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >114.688</text>
+<text x="236.0" y="210.5" font-size="12" fill="#41454d" font-weight="400" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >28L × 8 × 128</text>
+<text x="236.0" y="316.0" font-size="15" fill="#16171b" font-weight="700" text-anchor="middle" >1.7B</text>
+<text x="236.0" y="334.0" font-size="12" fill="#6b7079" font-weight="400" text-anchor="middle" >3.584 MiB @32k</text>
+<rect x="312" y="197.7" width="100" height="98.3" rx="6" fill="#6d3fd1" opacity="0.70"/>
+<text x="362.0" y="171.7" font-size="15" fill="#16171b" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >147.456</text>
+<text x="362.0" y="188.7" font-size="12" fill="#41454d" font-weight="400" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >36L × 8 × 128</text>
+<text x="362.0" y="316.0" font-size="15" fill="#16171b" font-weight="700" text-anchor="middle" >4B</text>
+<text x="362.0" y="334.0" font-size="12" fill="#6b7079" font-weight="400" text-anchor="middle" >4.608 MiB @32k</text>
+<rect x="438" y="197.7" width="100" height="98.3" rx="6" fill="#6d3fd1" opacity="0.80"/>
+<text x="488.0" y="171.7" font-size="15" fill="#16171b" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >147.456</text>
+<text x="488.0" y="188.7" font-size="12" fill="#41454d" font-weight="400" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >36L × 8 × 128</text>
+<text x="488.0" y="316.0" font-size="15" fill="#16171b" font-weight="700" text-anchor="middle" >8B</text>
+<text x="488.0" y="334.0" font-size="12" fill="#6b7079" font-weight="400" text-anchor="middle" >4.608 MiB @32k</text>
+<rect x="564" y="186.8" width="100" height="109.2" rx="6" fill="#6d3fd1" opacity="0.90"/>
+<text x="614.0" y="160.8" font-size="15" fill="#16171b" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >163.840</text>
+<text x="614.0" y="177.8" font-size="12" fill="#41454d" font-weight="400" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >40L × 8 × 128</text>
+<text x="614.0" y="316.0" font-size="15" fill="#16171b" font-weight="700" text-anchor="middle" >14B</text>
+<text x="614.0" y="334.0" font-size="12" fill="#6b7079" font-weight="400" text-anchor="middle" >5.120 MiB @32k</text>
+<path d="M70 176.54133333333334 V169.54133333333334 H276 V176.54133333333334" fill="none" stroke="#6b7079" stroke-width="1.5"/>
+<text x="173.0" y="163.5" font-size="12" fill="#41454d" font-weight="600" text-anchor="middle" >cùng KV/token</text>
+<path d="M322 154.696 V147.696 H528 V154.696" fill="none" stroke="#6b7079" stroke-width="1.5"/>
+<text x="425.0" y="141.7" font-size="12" fill="#41454d" font-weight="600" text-anchor="middle" >cùng KV/token</text>
+<rect x="700" y="110" width="272" height="196" rx="12" fill="#ebe3fb"/>
+<text x="716.0" y="136.0" font-size="14" fill="#16171b" font-weight="700" text-anchor="start" >Đối chiếu llama-server (đo thật)</text>
+<text x="716.0" y="156.0" font-size="12" fill="#41454d" font-weight="400" text-anchor="start" >Qwen3-0.6B · -c 4096 · b12977 · Apple M4</text>
+<text x="716.0" y="186.0" font-size="12" fill="#6b7079" font-weight="400" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >KV</text>
+<text x="820.0" y="186.0" font-size="12" fill="#6b7079" font-weight="400" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >tính</text>
+<text x="900.0" y="186.0" font-size="12" fill="#6b7079" font-weight="400" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >server</text>
+<text x="956.0" y="186.0" font-size="12" fill="#6b7079" font-weight="400" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >lệch</text>
+<text x="716.0" y="212.0" font-size="14" fill="#16171b" font-weight="700" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >f16</text>
+<text x="820.0" y="212.0" font-size="14" fill="#16171b" font-weight="400" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >448.00</text>
+<text x="900.0" y="212.0" font-size="14" fill="#16171b" font-weight="400" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >448.00</text>
+<text x="956.0" y="212.0" font-size="14" fill="#16794a" font-weight="700" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >+0.0%</text>
+<text x="716.0" y="238.0" font-size="14" fill="#16171b" font-weight="700" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >q8_0</text>
+<text x="820.0" y="238.0" font-size="14" fill="#16171b" font-weight="400" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >238.00</text>
+<text x="900.0" y="238.0" font-size="14" fill="#16171b" font-weight="400" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >238.00</text>
+<text x="956.0" y="238.0" font-size="14" fill="#16794a" font-weight="700" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >+0.0%</text>
+<text x="716.0" y="264.0" font-size="14" fill="#16171b" font-weight="700" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >q4_0</text>
+<text x="820.0" y="264.0" font-size="14" fill="#16171b" font-weight="400" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >126.00</text>
+<text x="900.0" y="264.0" font-size="14" fill="#16171b" font-weight="400" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >126.00</text>
+<text x="956.0" y="264.0" font-size="14" fill="#16794a" font-weight="700" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >+0.0%</text>
+<text x="716.0" y="296.0" font-size="12" fill="#6b7079" font-weight="400" text-anchor="start" >MiB · dòng KV chỉ in khi chạy với -v</text>
+<text x="28" y="364" font-size="12" fill="#6b7079" font-style="italic">Số từ data/configs/*.json (Hugging Face, 06/12/2026) và reference/m4air16-qwen3-0.6b/kv.json.</text>
+</svg>

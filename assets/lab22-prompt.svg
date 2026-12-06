@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 400" width="1000" height="400" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="14">
+<rect x=".5" y=".5" width="999" height="399" rx="14" fill="#fdfcf9" stroke="#dad6cc"/>
+<text x="28" y="40" font-size="19" font-weight="700" fill="#16171b">Task 2 · Cùng 3.032 token, đổi thứ tự: chữ đầu chậm hơn khoảng 50 lần</text>
+<text x="28" y="63" font-size="14" fill="#41454d">Qwen3-0.6B Q4_K_M · llama-server b12977 · -np 1 · MacBook Air M4. Với Qwen3-8B, một lượt B mất 32–44 s trên cùng máy.</text>
+<line x1="330.0" x2="330.0" y1="96" y2="262" stroke="#dad6cc"/>
+<text x="330.0" y="282.0" font-size="12" fill="#6b7079" font-weight="400" text-anchor="middle" >10 ms</text>
+<line x1="433.3" x2="433.3" y1="96" y2="262" stroke="#dad6cc"/>
+<text x="433.3" y="282.0" font-size="12" fill="#6b7079" font-weight="400" text-anchor="middle" >100 ms</text>
+<line x1="536.7" x2="536.7" y1="96" y2="262" stroke="#dad6cc"/>
+<text x="536.7" y="282.0" font-size="12" fill="#6b7079" font-weight="400" text-anchor="middle" >1 s</text>
+<line x1="640.0" x2="640.0" y1="96" y2="262" stroke="#dad6cc"/>
+<text x="640.0" y="282.0" font-size="12" fill="#6b7079" font-weight="400" text-anchor="middle" >10 s</text>
+<text x="28.0" y="122.0" font-size="14" fill="#16171b" font-weight="700" text-anchor="start" >A · khối cố định ở đầu</text>
+<text x="28.0" y="140.0" font-size="12" fill="#41454d" font-weight="400" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >cache_n 2990 · tính lại 42 token</text>
+<rect x="330" y="110" width="87.4" height="28" rx="5" fill="#16794a" opacity=".88"/>
+<text x="425.4" y="130.0" font-size="15" fill="#16171b" font-weight="700" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >70 ms</text>
+<text x="28.0" y="176.0" font-size="14" fill="#16171b" font-weight="700" text-anchor="start" >B · giờ ở đầu</text>
+<text x="28.0" y="194.0" font-size="12" fill="#41454d" font-weight="400" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >cache_n 14 · tính lại 3018 token</text>
+<rect x="330" y="164" width="263.2" height="28" rx="5" fill="#c2410c" opacity=".88"/>
+<text x="601.2" y="184.0" font-size="15" fill="#16171b" font-weight="700" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >3.528 ms</text>
+<text x="28.0" y="230.0" font-size="14" fill="#16171b" font-weight="700" text-anchor="start" >B · giờ ở đầu + --cache-reuse 256</text>
+<text x="28.0" y="248.0" font-size="12" fill="#41454d" font-weight="400" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >cache_n 14 · tính lại 3018 token</text>
+<rect x="330" y="218" width="266.7" height="28" rx="5" fill="#b4232f" opacity=".88"/>
+<text x="604.7" y="238.0" font-size="15" fill="#16171b" font-weight="700" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >3.808 ms</text>
+<text x="330.0" y="300.0" font-size="12" fill="#41454d" font-weight="400" text-anchor="start" >TTFT trung vị của 20 lượt (thang log)</text>
+<rect x="700" y="92" width="272" height="230" rx="12" fill="#fbe3d8"/>
+<text x="716.0" y="118.0" font-size="14" fill="#16171b" font-weight="700" text-anchor="start" >Vậy --cache-reuse để làm gì?</text>
+<text x="716.0" y="138.0" font-size="12" fill="#41454d" font-weight="400" text-anchor="start" >Bỏ một đoạn đầu (không đổi token):</text>
+<text x="716.0" y="170.0" font-size="13" fill="#16171b" font-weight="700" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >--cache-reuse 0</text>
+<rect x="716" y="178" width="125.7" height="20" rx="4" fill="#c2410c"/>
+<text x="849.7" y="193.0" font-size="12" fill="#16171b" font-weight="600" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >3.261 ms · cache_n 3</text>
+<text x="716.0" y="228.0" font-size="13" fill="#16171b" font-weight="700" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >--cache-reuse 256</text>
+<rect x="716" y="236" width="37.4" height="20" rx="4" fill="#16794a"/>
+<text x="761.4" y="251.0" font-size="12" fill="#16171b" font-weight="600" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >56 ms · cache_n 3002</text>
+<text x="716.0" y="296.0" font-size="12" fill="#41454d" font-weight="400" text-anchor="start" >Reuse bỏ qua token thừa trong cache,</text>
+<text x="716.0" y="312.0" font-size="12" fill="#41454d" font-weight="400" text-anchor="start" >không bỏ qua token đã đổi trong prompt.</text>
+<text x="28" y="384" font-size="12" fill="#6b7079" font-style="italic">reference/m4air16-qwen3-0.6b/prompt_order.json · B·reuse 256 không cứu được B: một token giờ đã đổi chặn mọi khớp phía sau (server-context.cpp, b12977).</text>
+</svg>

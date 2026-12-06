@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 330" width="1000" height="330" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="14">
+<rect x=".5" y=".5" width="999" height="329" rx="14" fill="#fdfcf9" stroke="#dad6cc"/>
+<text x="28" y="40" font-size="19" font-weight="700" fill="#16171b">LAB 22 · bốn số đo, một khuyến nghị</text>
+<text x="28" y="63" font-size="14" fill="#41454d">Đo trên chính laptop của bạn. Số chỉ so với chính máy bạn, cùng điều kiện.</text>
+<rect x="28" y="92" width="210" height="190" rx="12" fill="#efede7"/>
+<text x="44.0" y="118.0" font-size="13" fill="#41454d" font-weight="600" text-anchor="start" >Mỗi lượt của Trợ lý Vận hành</text>
+<rect x="44" y="130" width="178" height="16" rx="4" fill="#b4232f" opacity=".88"/>
+<text x="52.0" y="142.5" font-size="12" fill="#fff" font-weight="700" text-anchor="start" >08:42:17</text>
+<rect x="44" y="149" width="178" height="32" rx="4" fill="#1f57c8" opacity=".88"/>
+<text x="52.0" y="169.5" font-size="12" fill="#fff" font-weight="700" text-anchor="start" >system + luật · 894</text>
+<rect x="44" y="184" width="178" height="58" rx="4" fill="#6d3fd1" opacity=".88"/>
+<text x="52.0" y="217.5" font-size="12" fill="#fff" font-weight="700" text-anchor="start" >18 tool · ~2.080</text>
+<rect x="44" y="245" width="178" height="16" rx="4" fill="#8a8f98" opacity=".88"/>
+<text x="52.0" y="257.5" font-size="12" fill="#fff" font-weight="700" text-anchor="start" >câu hỏi</text>
+<text x="44.0" y="274.0" font-size="12" fill="#6b7079" font-weight="400" text-anchor="start" >≈ 3.032 token, Qwen3 tokenizer</text>
+<path d="M238 187 C 270 187, 270 112, 300 112" fill="none" stroke="#dad6cc" stroke-width="2"/>
+<rect x="300" y="92" width="390" height="40" rx="10" fill="#ebe3fb"/>
+<rect x="300" y="92" width="40" height="40" rx="10" fill="#6d3fd1"/>
+<text x="320.0" y="118.0" font-size="17" fill="#fff" font-weight="800" text-anchor="middle" >1</text>
+<text x="352.0" y="110.0" font-size="15" fill="#16171b" font-weight="700" text-anchor="start" >KV calculator</text>
+<text x="352.0" y="126.0" font-size="12" fill="#41454d" font-weight="400" text-anchor="start" >byte / token từ config.json, khớp server</text>
+<text x="680.0" y="117.0" font-size="13" fill="#6d3fd1" font-weight="700" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >20′</text>
+<path d="M690 112 C 720 112, 720 187, 748 187" fill="none" stroke="#dad6cc" stroke-width="2"/>
+<path d="M238 187 C 270 187, 270 160, 300 160" fill="none" stroke="#dad6cc" stroke-width="2"/>
+<rect x="300" y="140" width="390" height="40" rx="10" fill="#fbe3d8"/>
+<rect x="300" y="140" width="40" height="40" rx="10" fill="#c2410c"/>
+<text x="320.0" y="166.0" font-size="17" fill="#fff" font-weight="800" text-anchor="middle" >2</text>
+<text x="352.0" y="158.0" font-size="15" fill="#16171b" font-weight="700" text-anchor="start" >Thứ tự prompt</text>
+<text x="352.0" y="174.0" font-size="12" fill="#41454d" font-weight="400" text-anchor="start" >giờ ở đầu hay ở cuối: TTFT 20 lượt</text>
+<text x="680.0" y="165.0" font-size="13" fill="#c2410c" font-weight="700" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >25′</text>
+<path d="M690 160 C 720 160, 720 187, 748 187" fill="none" stroke="#dad6cc" stroke-width="2"/>
+<path d="M238 187 C 270 187, 270 208, 300 208" fill="none" stroke="#dad6cc" stroke-width="2"/>
+<rect x="300" y="188" width="390" height="40" rx="10" fill="#daf0e3"/>
+<rect x="300" y="188" width="40" height="40" rx="10" fill="#16794a"/>
+<text x="320.0" y="214.0" font-size="17" fill="#fff" font-weight="800" text-anchor="middle" >3</text>
+<text x="352.0" y="206.0" font-size="15" fill="#16171b" font-weight="700" text-anchor="start" >Quant ladder + gate</text>
+<text x="352.0" y="222.0" font-size="12" fill="#41454d" font-weight="400" text-anchor="start" >Q4_K_M vs Q8_0: tốc độ, KLD, 30 task VN</text>
+<text x="680.0" y="213.0" font-size="13" fill="#16794a" font-weight="700" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >35′</text>
+<path d="M690 208 C 720 208, 720 187, 748 187" fill="none" stroke="#dad6cc" stroke-width="2"/>
+<path d="M238 187 C 270 187, 270 256, 300 256" fill="none" stroke="#dad6cc" stroke-width="2"/>
+<rect x="300" y="236" width="390" height="40" rx="10" fill="#fbe9d3"/>
+<rect x="300" y="236" width="40" height="40" rx="10" fill="#b45309"/>
+<text x="320.0" y="262.0" font-size="17" fill="#fff" font-weight="800" text-anchor="middle" >4</text>
+<text x="352.0" y="254.0" font-size="15" fill="#16171b" font-weight="700" text-anchor="start" >Open-loop sweep</text>
+<text x="352.0" y="270.0" font-size="12" fill="#41454d" font-weight="400" text-anchor="start" >-np 1/2/4: p95 TTFT theo rate, knee</text>
+<text x="680.0" y="261.0" font-size="13" fill="#b45309" font-weight="700" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >25′</text>
+<path d="M690 256 C 720 256, 720 187, 748 187" fill="none" stroke="#dad6cc" stroke-width="2"/>
+<rect x="748" y="92" width="224" height="190" rx="12" fill="#fff" stroke="#1f57c8" stroke-width="2"/>
+<text x="764.0" y="118.0" font-size="13" fill="#1f57c8" font-weight="700" text-anchor="start" >REPORT · khuyến nghị</text>
+<text x="764.0" y="146.0" font-size="12" fill="#6b7079" font-weight="400" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >engine</text>
+<text x="828.0" y="146.0" font-size="13" fill="#16171b" font-weight="600" text-anchor="start" >llama.cpp b12977</text>
+<text x="764.0" y="172.0" font-size="12" fill="#6b7079" font-weight="400" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >quant</text>
+<text x="828.0" y="172.0" font-size="13" fill="#16171b" font-weight="600" text-anchor="start" >qua gate 3 cửa</text>
+<text x="764.0" y="198.0" font-size="12" fill="#6b7079" font-weight="400" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >slot</text>
+<text x="828.0" y="198.0" font-size="13" fill="#16171b" font-weight="600" text-anchor="start" >-np tại knee</text>
+<text x="764.0" y="224.0" font-size="12" fill="#6b7079" font-weight="400" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >knee</text>
+<text x="828.0" y="224.0" font-size="13" fill="#16171b" font-weight="600" text-anchor="start" >req/s dưới SLO</text>
+<text x="764.0" y="250.0" font-size="12" fill="#6b7079" font-weight="400" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >prompt</text>
+<text x="828.0" y="250.0" font-size="13" fill="#16171b" font-weight="600" text-anchor="start" >phần cố định ở đầu</text>
+<text x="764.0" y="272.0" font-size="12" fill="#6b7079" font-weight="400" text-anchor="start" font-style="italic">+ giới hạn, nói thẳng</text>
+<text x="28" y="314" font-size="12" fill="#6b7079" font-style="italic">105′ trong buổi · nộp 12:45–13:00 · starter trong steps/ là tuỳ chọn: engine và cách đo khác đều được, miễn đo trung thực.</text>
+</svg>

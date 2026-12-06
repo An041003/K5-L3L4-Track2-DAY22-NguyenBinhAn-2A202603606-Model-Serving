@@ -1,0 +1,554 @@
+[
+ {
+  "type": "function",
+  "function": {
+   "name": "get_shipment",
+   "description": "Tra cứu một vận đơn: trạng thái, kho hiện tại, xe được gán, khối lượng, hạn giao, COD.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "shipment_id": {
+      "type": "string",
+      "description": "Mã vận đơn, dạng LX + 8 chữ số",
+      "pattern": "^LX[0-9]{8}$"
+     }
+    },
+    "required": [
+     "shipment_id"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "search_shipments",
+   "description": "Tìm vận đơn theo bộ lọc. Trả về tối đa 20 kết quả, sắp theo hạn giao.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "depot": {
+      "type": "string",
+      "description": "Mã kho",
+      "enum": [
+       "HN1",
+       "HP2",
+       "DN1",
+       "HCM3",
+       "CT1"
+      ]
+     },
+     "status": {
+      "type": "string",
+      "description": "Trạng thái",
+      "enum": [
+       "chờ lấy hàng",
+       "đang vận chuyển",
+       "đã tới kho",
+       "đang giao",
+       "đã giao",
+       "giao thất bại",
+       "đã huỷ"
+      ]
+     },
+     "due_before": {
+      "type": "string",
+      "description": "Hạn giao trước thời điểm này, DD/MM/YYYY HH:MM"
+     },
+     "customer_phone_last3": {
+      "type": "string",
+      "description": "3 số cuối điện thoại khách"
+     }
+    },
+    "required": []
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "get_vehicle",
+   "description": "Thông tin một xe: tải trọng, tải đang chở, vị trí, có chuỗi lạnh không, tài xế.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "plate": {
+      "type": "string",
+      "description": "Biển số, ví dụ 29H-123.45"
+     }
+    },
+    "required": [
+     "plate"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "find_vehicles",
+   "description": "Tìm xe còn trống gần một kho, lọc theo tải trọng tối thiểu và chuỗi lạnh.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "depot": {
+      "type": "string",
+      "description": "Mã kho",
+      "enum": [
+       "HN1",
+       "HP2",
+       "DN1",
+       "HCM3",
+       "CT1"
+      ]
+     },
+     "min_free_kg": {
+      "type": "number",
+      "description": "Tải trọng còn trống tối thiểu, kg",
+      "minimum": 0
+     },
+     "cold_chain": {
+      "type": "boolean",
+      "description": "Chỉ lấy xe có chuỗi lạnh"
+     },
+     "max_distance_km": {
+      "type": "number",
+      "description": "Khoảng cách tối đa tới kho",
+      "minimum": 0
+     }
+    },
+    "required": [
+     "depot"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "assign_vehicle",
+   "description": "Gán một vận đơn cho một xe. Thất bại nếu vượt 95 % tải trọng hoặc sai yêu cầu chuỗi lạnh.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "shipment_id": {
+      "type": "string",
+      "description": "Mã vận đơn"
+     },
+     "plate": {
+      "type": "string",
+      "description": "Biển số xe"
+     },
+     "note": {
+      "type": "string",
+      "description": "Ghi chú cho tài xế, tối đa 200 ký tự",
+      "maxLength": 200
+     }
+    },
+    "required": [
+     "shipment_id",
+     "plate"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "update_status",
+   "description": "Đổi trạng thái vận đơn. Chỉ cho phép các bước chuyển hợp lệ.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "shipment_id": {
+      "type": "string",
+      "description": "Mã vận đơn"
+     },
+     "status": {
+      "type": "string",
+      "description": "Trạng thái mới",
+      "enum": [
+       "chờ lấy hàng",
+       "đang vận chuyển",
+       "đã tới kho",
+       "đang giao",
+       "đã giao",
+       "giao thất bại",
+       "đã huỷ"
+      ]
+     },
+     "reason": {
+      "type": "string",
+      "description": "Lý do, bắt buộc khi giao thất bại"
+     }
+    },
+    "required": [
+     "shipment_id",
+     "status"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "cancel_shipment",
+   "description": "Huỷ vận đơn chưa giao. Không dùng cho đơn đang giao hoặc đã giao.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "shipment_id": {
+      "type": "string",
+      "description": "Mã vận đơn"
+     },
+     "reason": {
+      "type": "string",
+      "description": "Lý do huỷ"
+     }
+    },
+    "required": [
+     "shipment_id",
+     "reason"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "notify_customer",
+   "description": "Gửi SMS cho khách của vận đơn. Chỉ trong 07:00–21:00 trừ đơn huỷ/giao thất bại.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "shipment_id": {
+      "type": "string",
+      "description": "Mã vận đơn"
+     },
+     "message": {
+      "type": "string",
+      "description": "Nội dung, tối đa 160 ký tự",
+      "maxLength": 160
+     }
+    },
+    "required": [
+     "shipment_id",
+     "message"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "create_ticket",
+   "description": "Tạo ticket cho điều phối viên hoặc bộ phận khác.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "team": {
+      "type": "string",
+      "description": "Bộ phận nhận",
+      "enum": [
+       "dieu_phoi",
+       "kho",
+       "du_lieu",
+       "cskh",
+       "an_toan"
+      ]
+     },
+     "priority": {
+      "type": "string",
+      "description": "Mức ưu tiên",
+      "enum": [
+       "thap",
+       "trung_binh",
+       "cao",
+       "khan"
+      ]
+     },
+     "summary": {
+      "type": "string",
+      "description": "Tóm tắt một dòng"
+     },
+     "shipment_id": {
+      "type": "string",
+      "description": "Mã vận đơn liên quan, nếu có"
+     }
+    },
+    "required": [
+     "team",
+     "priority",
+     "summary"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "report_incident",
+   "description": "Ghi nhận sự cố của tài xế trên đường. Gọi trước mọi việc khác khi có sự cố.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "plate": {
+      "type": "string",
+      "description": "Biển số xe"
+     },
+     "kind": {
+      "type": "string",
+      "description": "Loại sự cố",
+      "enum": [
+       "tai_nan",
+       "hong_xe",
+       "ket_duong",
+       "mat_hang",
+       "khac"
+      ]
+     },
+     "location": {
+      "type": "string",
+      "description": "Vị trí mô tả bằng lời hoặc toạ độ"
+     },
+     "injured": {
+      "type": "boolean",
+      "description": "Có người bị thương không"
+     },
+     "delay_min": {
+      "type": "integer",
+      "description": "Ước tính trễ, phút",
+      "minimum": 0
+     }
+    },
+    "required": [
+     "plate",
+     "kind"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "get_route_eta",
+   "description": "Ước tính thời gian và quãng đường giữa hai điểm theo tình hình giao thông hiện tại.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "origin": {
+      "type": "string",
+      "description": "Điểm đi"
+     },
+     "destination": {
+      "type": "string",
+      "description": "Điểm đến"
+     },
+     "vehicle_class": {
+      "type": "string",
+      "description": "Loại xe",
+      "enum": [
+       "xe_may",
+       "van",
+       "tai_nho",
+       "tai_lon",
+       "container"
+      ]
+     }
+    },
+    "required": [
+     "origin",
+     "destination"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "get_depot_status",
+   "description": "Tình trạng kho: số đơn chờ, số xe đang bốc hàng, giờ đóng cửa, cảnh báo.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "depot": {
+      "type": "string",
+      "description": "Mã kho",
+      "enum": [
+       "HN1",
+       "HP2",
+       "DN1",
+       "HCM3",
+       "CT1"
+      ]
+     }
+    },
+    "required": [
+     "depot"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "log_cod_receipt",
+   "description": "Ghi nhận biên nhận COD đã thu, kèm ảnh.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "shipment_id": {
+      "type": "string",
+      "description": "Mã vận đơn"
+     },
+     "amount_vnd": {
+      "type": "integer",
+      "description": "Số tiền đã thu, đồng",
+      "minimum": 0
+     },
+     "photo_url": {
+      "type": "string",
+      "description": "Đường dẫn ảnh biên nhận"
+     }
+    },
+    "required": [
+     "shipment_id",
+     "amount_vnd"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "get_driver_shift",
+   "description": "Ca làm việc của tài xế: giờ bắt đầu, số giờ đã lái, giờ nghỉ bắt buộc tiếp theo.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "driver_id": {
+      "type": "string",
+      "description": "Mã tài xế, dạng TX + 5 chữ số"
+     }
+    },
+    "required": [
+     "driver_id"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "get_weather_alert",
+   "description": "Cảnh báo thời tiết trên tuyến (mưa lớn, ngập, bão) trong 6 giờ tới.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "province": {
+      "type": "string",
+      "description": "Tỉnh/thành",
+      "enum": [
+       "Hà Nội",
+       "Hải Phòng",
+       "Bắc Ninh",
+       "Đà Nẵng",
+       "Huế",
+       "Quy Nhơn",
+       "Nha Trang",
+       "Cần Thơ",
+       "TP. Hồ Chí Minh",
+       "Bình Dương",
+       "Đồng Nai",
+       "Vinh",
+       "Thanh Hóa",
+       "Lạng Sơn",
+       "Quảng Ninh"
+      ]
+     }
+    },
+    "required": [
+     "province"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "reschedule_delivery",
+   "description": "Đổi khung giờ giao với khách. Khung mới phải trong 07:00–21:00.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "shipment_id": {
+      "type": "string",
+      "description": "Mã vận đơn"
+     },
+     "date": {
+      "type": "string",
+      "description": "DD/MM/YYYY"
+     },
+     "window_start": {
+      "type": "string",
+      "description": "HH:MM"
+     },
+     "window_end": {
+      "type": "string",
+      "description": "HH:MM"
+     }
+    },
+    "required": [
+     "shipment_id",
+     "date",
+     "window_start",
+     "window_end"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "split_shipment",
+   "description": "Tách một vận đơn thành hai khi một xe không chở hết.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "shipment_id": {
+      "type": "string",
+      "description": "Mã vận đơn"
+     },
+     "first_part_kg": {
+      "type": "number",
+      "description": "Khối lượng phần đầu, kg",
+      "minimum": 1
+     }
+    },
+    "required": [
+     "shipment_id",
+     "first_part_kg"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "get_fuel_card",
+   "description": "Hạn mức và số dư thẻ nhiên liệu của xe.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "plate": {
+      "type": "string",
+      "description": "Biển số xe"
+     }
+    },
+    "required": [
+     "plate"
+    ]
+   }
+  }
+ }
+]

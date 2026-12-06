@@ -1,0 +1,6 @@
+{
+ "max_mean_kld": 0.10,
+ "min_same_top_pct": 85,
+ "max_vi_drop_pts": 5,
+ "why": "Ví dụ của GV cho Qwen3-0.6B: KLD và top-1 lấy theo mức lệch chấp nhận được với model rất nhỏ; mất tối đa 5 điểm % trên 30 task tiếng Việt (1–2 câu)."
+}

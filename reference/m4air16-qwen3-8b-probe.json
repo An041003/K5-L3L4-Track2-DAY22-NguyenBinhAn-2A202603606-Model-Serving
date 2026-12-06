@@ -1,0 +1,8 @@
+{
+ "what": "Thời gian đo thật một lần trên MacBook Air M4 16 GB (không quạt, đã nóng sau ~1 giờ chạy), llama.cpp b12977, Qwen3-8B-Q4_K_M (Qwen/Qwen3-8B-GGUF, sha256 d98cdcbd…). Dùng để ước lượng thời gian lab, không phải kết quả lab.",
+ "created": "2026-12-06",
+ "llama_bench": {"pp512_tok_s": [77.2, 69.8], "pp2048_tok_s": 67.0, "tg64_tok_s": 12.8},
+ "prompt_order_3k": {"cold_ttft_s": [44.25, 32.46, 32.49], "warm_A_ttft_s": 0.66, "cache_n_warm": 2990, "prompt_per_second": [68.5, 93.1, 93.4]},
+ "sweep_request_warm": {"ttft_s": 0.70, "e2e_s": 2.99, "n_predict": 32, "tg_tok_s": 13.6},
+ "estimates_min": {"task2_20_turns_A_B_B256": 23, "task2_10_turns_A_B": 6.5, "task4_np_1_2_4": 16, "task4_add_np_8": 10, "task3_two_quants": 11}
+}

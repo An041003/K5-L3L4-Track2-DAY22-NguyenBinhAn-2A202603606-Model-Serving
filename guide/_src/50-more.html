@@ -1,0 +1,83 @@
+
+<!-- ======================= HIỂU THÊM ======================= -->
+<section class="board" id="clocks" data-sec="s8" data-group="Hiểu thêm · không bắt buộc" data-title="Hai đồng hồ: prefill và decode" style="--c:var(--s8);--ct:var(--s8t)">
+  <style>
+    #clocks .tl{position:relative;height:calc(var(--u)*4.4);border-radius:calc(var(--u)*.6);background:var(--tint);overflow:hidden;display:flex}
+    #clocks .tl span{display:flex;align-items:center;justify-content:center;font:700 calc(var(--u)*.95)/1.1 var(--f-mono);color:#fff;white-space:nowrap;overflow:hidden;transition:flex-basis .3s}
+    #clocks .tl .pf{background:var(--s4)}#clocks .tl .ch{background:var(--ok)}#clocks .tl .dc{background:var(--s8)}
+    #clocks .marks{display:flex;justify-content:space-between;font:calc(var(--u)*.9) var(--f-mono);color:var(--ink3)}
+  </style>
+  <div class="head"><div><div class="kick"><b>A</b>Hiểu thêm · deck phần 02</div><h2>Chữ đầu do prefill quyết định, nhịp chữ do decode quyết định</h2>
+    <p class="lede">Prefill đọc cả prompt một lượt, tốn phép tính. Decode sinh từng token và mỗi bước đọc lại toàn bộ weights, tốn băng thông. Kéo thử: quant đổi đồng hồ nào?</p></div></div>
+  <div class="body c21">
+    <div class="col">
+      <div style="display:flex;gap:.8em;flex-wrap:wrap;align-items:center"><span class="lbl" style="margin:0">Bản (số GV đo)</span><div class="chips" id="ckModel"></div></div>
+      <div class="range"><span>prompt</span><input type="range" id="ckP" min="50" max="8000" step="50" value="3032" aria-label="token prompt"><output id="ckPo"></output></div>
+      <div class="range"><span>trong cache</span><input type="range" id="ckC" min="0" max="100" step="1" value="0" aria-label="phần trăm prompt đã có trong cache"><output id="ckCo"></output></div>
+      <div class="range"><span>output</span><input type="range" id="ckO" min="8" max="1000" step="8" value="200" aria-label="token output"><output id="ckOo"></output></div>
+      <div class="tl" id="ckTl"></div>
+      <div class="marks"><span>gửi</span><span id="ckTtft"></span><span id="ckEnd"></span></div>
+      <div class="stats" id="ckStats"></div>
+    </div>
+    <div class="col">
+      <div class="callout"><b class="k">Để ý</b><span id="ckNote"></span></div>
+      <p class="toy">Tốc độ lấy từ llama-bench của GV (pp512, tg128) trên MacBook Air M4; 8B là probe một lần. Cache giả định không tốn gì; thật ra vẫn mất vài chục ms.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Task 3 đo đúng hai tốc độ này cho từng bản quant của bạn.</span><button class="next" data-go="ceiling" type="button">Trần decode →</button></div>
+</section>
+
+<section class="board" id="ceiling" data-sec="s8" data-group="Hiểu thêm · không bắt buộc" data-title="Trần decode = băng thông ÷ byte" style="--c:var(--s8);--ct:var(--s8t)">
+  <style>
+    #ceiling .bars{display:flex;flex-direction:column;gap:calc(var(--u)*.7)}
+    #ceiling .br{display:grid;grid-template-columns:calc(var(--u)*11) 1fr calc(var(--u)*9);gap:.8em;align-items:center;font-size:calc(var(--u)*1.1)}
+    #ceiling .track{position:relative;height:calc(var(--u)*2.1);background:var(--tint);border-radius:.4em;overflow:hidden}
+    #ceiling .track i{position:absolute;left:0;top:0;bottom:0;border-radius:.4em;transition:width .35s}
+    #ceiling .track i.cap{background:var(--ct);border:2px dashed var(--c)}
+    #ceiling .track i.got{background:var(--c);top:22%;bottom:22%}
+    #ceiling .br b{font-family:var(--f-mono)}
+  </style>
+  <div class="head"><div><div class="kick"><b>B</b>Hiểu thêm · deck phần 02, 06</div><h2>Mỗi token decode phải đọc lại toàn bộ weights: băng thông đặt trần</h2>
+    <p class="lede">tokens/s ≤ băng thông bộ nhớ ÷ byte đọc mỗi bước. Chọn máy: thanh nét đứt là trần, thanh đặc là số GV đo trên MacBook Air M4.</p></div></div>
+  <div class="body c21">
+    <div class="col">
+      <div style="display:flex;gap:.8em;flex-wrap:wrap;align-items:center"><span class="lbl" style="margin:0">Máy</span><div class="chips" id="ceDev"></div></div>
+      <div class="bars" id="ceBars"></div>
+    </div>
+    <div class="col">
+      <div class="big" id="ceBig"></div>
+      <div class="callout"><b class="k">Đọc</b><span id="ceNote"></span></div>
+      <p class="toy">Băng thông theo thông số nhà sản xuất; trần bỏ qua KV và overhead nên là cận trên. Số đo chỉ có cho Apple M4.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Vì vậy Q4 nhanh hơn Q8 ở decode: ít byte hơn mỗi bước. Prefill không bị giới hạn bởi điều này.</span><button class="next" data-go="slots" type="button">Mỗi slot một cache →</button></div>
+</section>
+
+<section class="board" id="slots" data-sec="s8" data-group="Hiểu thêm · không bắt buộc" data-title="-np: mỗi slot một cache riêng" style="--c:var(--s8);--ct:var(--s8t)">
+  <style>
+    #slots .sl{display:grid;gap:calc(var(--u)*.6)}
+    #slots .slot{display:grid;grid-template-columns:calc(var(--u)*6) 1fr calc(var(--u)*10);gap:.8em;align-items:center;font-size:calc(var(--u)*1.05)}
+    #slots .ctx{height:calc(var(--u)*2.2);border-radius:.4em;background:var(--tint);border:1px solid var(--line);position:relative;overflow:hidden}
+    #slots .ctx i{position:absolute;top:0;bottom:0;left:0;background:var(--ok);opacity:.85;transition:width .4s}
+    #slots .ctx i.cold{background:var(--s2)}
+    #slots .ctx i.none{width:0!important}
+    #slots .slot b{font-family:var(--f-mono)}
+    #slots .tag{font:700 calc(var(--u)*.9)/1 var(--f-mono);padding:.3em .5em;border-radius:.35em;text-align:center}
+    #slots .tag.hit{background:var(--okt);color:var(--ok)}#slots .tag.cold{background:var(--s2t);color:var(--s2)}#slots .tag.idle{background:var(--tint2);color:var(--ink3)}
+  </style>
+  <div class="head"><div><div class="kick"><b>C</b>Hiểu thêm · vì sao starter warm-up mọi slot</div><h2><code>-np 4</code> = bốn cache riêng: prefix nằm trong slot 0 không giúp slot 1</h2>
+    <p class="lede">llama-server chia <code>-c</code> cho các slot và mỗi slot nhớ prompt cuối của chính nó. vLLM và SGLang dùng chung một cache theo block cho mọi request: cùng prefix là dùng lại, bất kể request nào.</p></div></div>
+  <div class="body c21">
+    <div class="col">
+      <div style="display:flex;gap:.8em;flex-wrap:wrap;align-items:center"><div class="chips" id="slEngine"></div><div class="chips" id="slStep"></div></div>
+      <div class="sl" id="slSlots"></div>
+      <div class="small muted" id="slCap"></div>
+    </div>
+    <div class="col">
+      <span class="lbl">GV đo · Qwen3-0.6B · -np 4 · 4 request cùng lúc, prompt 3k token chung</span>
+      <table style="width:100%;border-collapse:collapse;font-size:calc(var(--u)*.98)" id="slTable"></table>
+      <div class="callout warn"><b class="k">Hệ quả cho task 4</b>Không warm-up, slot nào cũng trả một lượt prefill lạnh đầu sweep và kéo p95 lên. Starter gửi <code>-np</code> request cùng lúc, hai lượt, trước khi đo.</div>
+    </div>
+  </div>
+  <div class="foot"><span>Mỗi slot có <code>-c ÷ -np</code> token context khi đặt <code>-np</code> cố định: sweep đặt <code>-c = 4096 × -np</code>.</span><button class="next" data-go="start" type="button">Về đầu ↺</button></div>
+</section>

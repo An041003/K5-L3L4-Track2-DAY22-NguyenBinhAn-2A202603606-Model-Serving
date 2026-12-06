@@ -1,0 +1,7 @@
+models/
+*.gguf
+*.kld
+results/logs/
+results/*.kld
+__pycache__/
+.pytest_cache/

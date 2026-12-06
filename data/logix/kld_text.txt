@@ -1,0 +1,272 @@
+LogiX-VN vận hành năm kho chính ở Hà Nội, Hải Phòng, Đà Nẵng, TP. Hồ Chí Minh và Cần Thơ. Mỗi đêm, các xe tải lớn chạy tuyến trục Bắc – Nam, còn ban ngày xe tải nhỏ và xe máy giao chặng cuối. Mùa mưa ở miền Trung làm nhiều tuyến chậm hàng giờ; điều phối viên phải đổi lịch, tách đơn và báo khách trước khi khách gọi lên tổng đài.
+
+Trợ lý Vận hành ra đời vì tổng đài quá tải. Tài xế hỏi những câu rất ngắn: đơn này ở đâu, xe còn chở được bao nhiêu, kho đóng cửa lúc mấy giờ. Câu trả lời cần đúng và nhanh, vì người hỏi thường đang đứng cạnh xe với một thùng hàng trên tay. Một câu trả lời sai về trạng thái đơn có thể khiến tài xế chạy thêm ba mươi cây số.
+
+The operations assistant is served from two places. Field engineers run a quantized 8B model on their laptops with llama.cpp, so they can work in warehouses with poor network coverage. The office runs a shared 24 GB GPU behind an OpenAI-compatible endpoint, used by dispatchers and by the driver app. Both serve the same prompt: a long system message with operating rules, eighteen tool schemas, and the user's question at the end.
+
+When the team first measured the system, the dashboard showed two thousand tokens per second and everyone was pleased. Drivers, however, kept reporting that the bot "froze". The throughput number counted every token the machine produced, including the tokens of requests that had already waited far too long in the queue. Nobody had written down a latency target, so nobody could say whether the system was good or bad.
+
+Quy trình xử lý một đơn giao thất bại gồm bốn bước. Đầu tiên, tài xế ghi lý do: khách vắng nhà, sai địa chỉ, khách từ chối nhận hoặc hàng hư hỏng. Thứ hai, hệ thống đổi trạng thái đơn và gửi tin nhắn cho khách nếu còn trong khung giờ cho phép. Thứ ba, điều phối viên chọn giao lại, trả hàng về kho hoặc huỷ đơn. Cuối cùng, kho cập nhật tồn và in nhãn mới nếu hàng được giao lại vào ngày hôm sau.
+
+Hàng y tế được ưu tiên cao nhất sau an toàn của tài xế. Thuốc cần bảo quản lạnh chỉ được xếp lên xe có chuỗi lạnh, và nhiệt độ thùng xe được ghi lại mỗi năm phút. Nếu nhiệt độ vượt ngưỡng quá mười lăm phút, hệ thống tự tạo ticket cho bộ phận an toàn và yêu cầu tài xế dừng ở kho gần nhất để kiểm tra.
+
+Shipment LX27758375 moved to status 'delivered' at depot CT1; vehicle 29H-151.84 has 2774 kg free.
+Shipment LX31272331 moved to status 'failed delivery' at depot HN1; vehicle 29C-874.79 has 122 kg free.
+Shipment LX25008293 moved to status 'out for delivery' at depot HN1; vehicle 43R-993.55 has 3932 kg free.
+07:45 — Tài xế Phan Thị Phúc báo kẹt xe ở Cần Thơ, trễ khoảng 114 phút; đơn LX48620006 được báo khách.
+Kho HN1: 182 đơn chờ, 25 xe đang bốc hàng, đóng cửa lúc 23:30.
+COD đơn LX11371161: thu 58.400.000 đ. tài xế Lê Hữu Châu đã chụp biên nhận.
+COD đơn LX78649090: thu 27.700.000 đ. tài xế Vũ Ngọc Bình đã chụp biên nhận.
+COD đơn LX64811304: thu 9.600.000 đ. tài xế Đặng Thanh Giang đã chụp biên nhận.
+08:05 — Tài xế Nguyễn Quang Mai báo kẹt xe ở Quảng Ninh, trễ khoảng 44 phút; đơn LX69851966 được báo khách.
+COD đơn LX44117672: thu 49.900.000 đ. tài xế Phan Thị Sơn đã chụp biên nhận.
+Kho HCM3: 207 đơn chờ, 8 xe đang bốc hàng, đóng cửa lúc 22:00.
+04:54 — Tài xế Đặng Quang Khoa báo kẹt xe ở Lạng Sơn, trễ khoảng 53 phút; đơn LX89606523 được báo khách.
+COD đơn LX15856410: thu 86.300.000 đ. tài xế Bùi Minh Long đã chụp biên nhận.
+21:41 — Đơn LX81233864 (725 kg điện thoại) rời kho HN1 trên xe 51K-761.27, dự kiến tới Cần Thơ sau 427 phút.
+Shipment LX59890757 moved to status 'in transit' at depot CT1; vehicle 15C-831.90 has 275 kg free.
+Kho HCM3: 241 đơn chờ, 23 xe đang bốc hàng, đóng cửa lúc 23:30.
+14:40 — Đơn LX75224083 (100 kg gạo) rời kho HP2 trên xe 65K-457.41, dự kiến tới Thanh Hóa sau 349 phút.
+06:00 — Đơn LX53447853 (650 kg sữa) rời kho DN1 trên xe 51H-241.16, dự kiến tới Bình Dương sau 36 phút.
+04:46 — Đơn LX53957355 (125 kg gạo) rời kho CT1 trên xe 43K-257.41, dự kiến tới Hải Phòng sau 390 phút.
+Shipment LX20894945 moved to status 'delivered' at depot HP2; vehicle 65C-278.19 has 2007 kg free.
+Kho HCM3: 194 đơn chờ, 2 xe đang bốc hàng, đóng cửa lúc 23:30.
+Shipment LX85059616 moved to status 'failed delivery' at depot HCM3; vehicle 30H-496.90 has 2259 kg free.
+Shipment LX58904085 moved to status 'failed delivery' at depot HCM3; vehicle 36L-743.17 has 793 kg free.
+10:18 — Đơn LX66628563 (25 kg sữa) rời kho HCM3 trên xe 15R-784.92, dự kiến tới Nha Trang sau 492 phút.
+03:12 — Đơn LX46517296 (425 kg phân bón) rời kho HP2 trên xe 36K-491.96, dự kiến tới Cần Thơ sau 214 phút.
+Shipment LX98381991 moved to status 'delivered' at depot HN1; vehicle 29K-103.88 has 3564 kg free.
+Kho HCM3: 200 đơn chờ, 9 xe đang bốc hàng, đóng cửa lúc 22:00.
+18:45 — Tài xế Phạm Quang Mai báo kẹt xe ở Hải Phòng, trễ khoảng 60 phút; đơn LX31342497 được báo khách.
+Kho HP2: 256 đơn chờ, 23 xe đang bốc hàng, đóng cửa lúc 23:30.
+03:27 — Tài xế Nguyễn Hữu Nam báo kẹt xe ở Vinh, trễ khoảng 34 phút; đơn LX66179196 được báo khách.
+19:57 — Đơn LX87775832 (625 kg thuốc) rời kho HCM3 trên xe 15K-273.33, dự kiến tới Hà Nội sau 519 phút.
+COD đơn LX52668980: thu 78.000.000 đ. tài xế Nguyễn Văn Bình đã chụp biên nhận.
+Kho DN1: 124 đơn chờ, 8 xe đang bốc hàng, đóng cửa lúc 23:30.
+10:38 — Đơn LX21678989 (50 kg sữa) rời kho HP2 trên xe 30C-114.17, dự kiến tới Quy Nhơn sau 205 phút.
+Shipment LX97523102 moved to status 'failed delivery' at depot DN1; vehicle 65K-817.31 has 1098 kg free.
+15:24 — Đơn LX80387335 (450 kg thuốc) rời kho HN1 trên xe 15C-790.12, dự kiến tới Thanh Hóa sau 522 phút.
+18:18 — Tài xế Huỳnh Thu Châu báo kẹt xe ở TP. Hồ Chí Minh, trễ khoảng 89 phút; đơn LX68050085 được báo khách.
+Kho DN1: 23 đơn chờ, 10 xe đang bốc hàng, đóng cửa lúc 22:00.
+Kho DN1: 283 đơn chờ, 24 xe đang bốc hàng, đóng cửa lúc 22:00.
+Kho HN1: 186 đơn chờ, 2 xe đang bốc hàng, đóng cửa lúc 23:30.
+Shipment LX77017383 moved to status 'at depot' at depot HP2; vehicle 51H-244.85 has 2862 kg free.
+03:40 — Đơn LX87764090 (925 kg linh kiện máy tính) rời kho HCM3 trên xe 29R-427.68, dự kiến tới Bình Dương sau 166 phút.
+18:37 — Đơn LX65754408 (50 kg gạo) rời kho HN1 trên xe 15R-503.75, dự kiến tới TP. Hồ Chí Minh sau 131 phút.
+Kho CT1: 45 đơn chờ, 9 xe đang bốc hàng, đóng cửa lúc 23:30.
+08:37 — Đơn LX43518414 (575 kg đồ gỗ) rời kho HP2 trên xe 43R-361.43, dự kiến tới Cần Thơ sau 35 phút.
+Kho DN1: 116 đơn chờ, 6 xe đang bốc hàng, đóng cửa lúc 23:30.
+Kho CT1: 218 đơn chờ, 17 xe đang bốc hàng, đóng cửa lúc 21:00.
+16:29 — Tài xế Đặng Quang Dũng báo kẹt xe ở Lạng Sơn, trễ khoảng 24 phút; đơn LX71027233 được báo khách.
+Shipment LX43490904 moved to status 'out for delivery' at depot CT1; vehicle 65K-961.22 has 1178 kg free.
+Shipment LX12372493 moved to status 'out for delivery' at depot HP2; vehicle 36L-800.48 has 201 kg free.
+06:58 — Tài xế Bùi Văn Giang báo kẹt xe ở Nha Trang, trễ khoảng 28 phút; đơn LX15520868 được báo khách.
+Kho HP2: 56 đơn chờ, 4 xe đang bốc hàng, đóng cửa lúc 22:00.
+Kho CT1: 259 đơn chờ, 3 xe đang bốc hàng, đóng cửa lúc 23:30.
+Shipment LX14805462 moved to status 'failed delivery' at depot HN1; vehicle 36L-387.24 has 2140 kg free.
+21:52 — Đơn LX83906754 (475 kg sữa) rời kho HN1 trên xe 65K-363.31, dự kiến tới Lạng Sơn sau 248 phút.
+Shipment LX50621881 moved to status 'at depot' at depot HP2; vehicle 15C-751.60 has 2387 kg free.
+19:36 — Đơn LX45086241 (425 kg gạo) rời kho DN1 trên xe 15R-577.20, dự kiến tới Bắc Ninh sau 300 phút.
+Shipment LX14763705 moved to status 'failed delivery' at depot DN1; vehicle 36C-795.62 has 1938 kg free.
+Shipment LX54650719 moved to status 'at depot' at depot HCM3; vehicle 43L-839.17 has 1984 kg free.
+COD đơn LX88456822: thu 84.600.000 đ. tài xế Lê Thu Lan đã chụp biên nhận.
+COD đơn LX62563920: thu 70.700.000 đ. tài xế Hoàng Quang Phúc đã chụp biên nhận.
+12:51 — Tài xế Hoàng Bảo Mai báo kẹt xe ở Quảng Ninh, trễ khoảng 95 phút; đơn LX17265020 được báo khách.
+04:02 — Tài xế Bùi Ngọc Quân báo kẹt xe ở Đồng Nai, trễ khoảng 50 phút; đơn LX90298257 được báo khách.
+COD đơn LX89195526: thu 30.300.000 đ. tài xế Võ Văn Bình đã chụp biên nhận.
+17:28 — Đơn LX99135316 (1000 kg gạo) rời kho CT1 trên xe 36R-173.32, dự kiến tới TP. Hồ Chí Minh sau 539 phút.
+22:49 — Tài xế Nguyễn Thị Trang báo kẹt xe ở Quảng Ninh, trễ khoảng 59 phút; đơn LX59872096 được báo khách.
+COD đơn LX11380316: thu 27.500.000 đ. tài xế Phạm Thanh Hà đã chụp biên nhận.
+Shipment LX85004601 moved to status 'out for delivery' at depot HCM3; vehicle 29H-681.69 has 374 kg free.
+08:38 — Tài xế Trần Minh Mai báo kẹt xe ở Hà Nội, trễ khoảng 16 phút; đơn LX54675987 được báo khách.
+10:08 — Tài xế Vũ Thị Lan báo kẹt xe ở Thanh Hóa, trễ khoảng 76 phút; đơn LX54550197 được báo khách.
+02:56 — Tài xế Bùi Thu Mai báo kẹt xe ở Huế, trễ khoảng 27 phút; đơn LX61187246 được báo khách.
+Kho CT1: 144 đơn chờ, 9 xe đang bốc hàng, đóng cửa lúc 23:30.
+05:53 — Đơn LX25133376 (725 kg gạo) rời kho HN1 trên xe 15H-836.84, dự kiến tới Lạng Sơn sau 578 phút.
+04:58 — Đơn LX36040986 (175 kg quần áo) rời kho HCM3 trên xe 15H-357.41, dự kiến tới Hải Phòng sau 96 phút.
+02:31 — Tài xế Trần Quang Nam báo kẹt xe ở Quảng Ninh, trễ khoảng 88 phút; đơn LX34208097 được báo khách.
+02:34 — Tài xế Vũ Thanh Bình báo kẹt xe ở Lạng Sơn, trễ khoảng 86 phút; đơn LX60996938 được báo khách.
+03:58 — Tài xế Phạm Thị An báo kẹt xe ở Quy Nhơn, trễ khoảng 75 phút; đơn LX63105571 được báo khách.
+05:07 — Tài xế Hoàng Bảo An báo kẹt xe ở Đồng Nai, trễ khoảng 19 phút; đơn LX51947799 được báo khách.
+18:52 — Tài xế Huỳnh Bảo Phúc báo kẹt xe ở Huế, trễ khoảng 119 phút; đơn LX83780282 được báo khách.
+Kho HN1: 155 đơn chờ, 17 xe đang bốc hàng, đóng cửa lúc 21:00.
+Kho DN1: 163 đơn chờ, 19 xe đang bốc hàng, đóng cửa lúc 22:00.
+03:56 — Đơn LX58887583 (800 kg phân bón) rời kho DN1 trên xe 15L-773.65, dự kiến tới Bắc Ninh sau 475 phút.
+20:13 — Đơn LX89314872 (650 kg thuốc) rời kho DN1 trên xe 65H-913.85, dự kiến tới Cần Thơ sau 88 phút.
+Kho CT1: 35 đơn chờ, 18 xe đang bốc hàng, đóng cửa lúc 21:00.
+Shipment LX19936353 moved to status 'out for delivery' at depot DN1; vehicle 51C-493.70 has 3970 kg free.
+09:13 — Tài xế Vũ Đức Châu báo kẹt xe ở TP. Hồ Chí Minh, trễ khoảng 68 phút; đơn LX35214031 được báo khách.
+11:47 — Đơn LX85022068 (275 kg sữa) rời kho HN1 trên xe 29K-869.11, dự kiến tới TP. Hồ Chí Minh sau 585 phút.
+09:10 — Tài xế Huỳnh Văn Long báo kẹt xe ở Thanh Hóa, trễ khoảng 81 phút; đơn LX88763902 được báo khách.
+Shipment LX83935055 moved to status 'in transit' at depot DN1; vehicle 43K-586.27 has 2510 kg free.
+COD đơn LX34190371: thu 27.800.000 đ. tài xế Trần Minh Dũng đã chụp biên nhận.
+Kho CT1: 214 đơn chờ, 3 xe đang bốc hàng, đóng cửa lúc 23:30.
+COD đơn LX58533639: thu 33.000.000 đ. tài xế Trần Minh An đã chụp biên nhận.
+07:59 — Đơn LX35064342 (825 kg đồ gỗ) rời kho HP2 trên xe 65L-549.98, dự kiến tới Nha Trang sau 244 phút.
+Shipment LX22639453 moved to status 'at depot' at depot HP2; vehicle 43R-692.99 has 3812 kg free.
+12:03 — Đơn LX73786966 (75 kg cà phê) rời kho HCM3 trên xe 65C-601.40, dự kiến tới Nha Trang sau 202 phút.
+Shipment LX87036940 moved to status 'delivered' at depot HCM3; vehicle 65K-405.94 has 2623 kg free.
+COD đơn LX90421178: thu 67.600.000 đ. tài xế Đỗ Ngọc Khoa đã chụp biên nhận.
+14:34 — Đơn LX39277632 (850 kg cà phê) rời kho DN1 trên xe 51R-623.64, dự kiến tới Thanh Hóa sau 128 phút.
+Kho CT1: 291 đơn chờ, 3 xe đang bốc hàng, đóng cửa lúc 22:00.
+04:02 — Đơn LX71025449 (25 kg phân bón) rời kho CT1 trên xe 65H-364.79, dự kiến tới Quảng Ninh sau 428 phút.
+19:18 — Tài xế Lê Ngọc An báo kẹt xe ở Quy Nhơn, trễ khoảng 12 phút; đơn LX36782423 được báo khách.
+COD đơn LX58898500: thu 51.100.000 đ. tài xế Hoàng Thị Quân đã chụp biên nhận.
+06:07 — Đơn LX79357015 (825 kg sữa) rời kho CT1 trên xe 15R-590.52, dự kiến tới Lạng Sơn sau 326 phút.
+13:48 — Tài xế Vũ Hữu Nam báo kẹt xe ở Bình Dương, trễ khoảng 100 phút; đơn LX69084621 được báo khách.
+18:02 — Tài xế Hoàng Thanh Phúc báo kẹt xe ở Bắc Ninh, trễ khoảng 43 phút; đơn LX56494323 được báo khách.
+COD đơn LX68281755: thu 32.500.000 đ. tài xế Vũ Thu Hà đã chụp biên nhận.
+COD đơn LX67801453: thu 26.100.000 đ. tài xế Đặng Thanh Nam đã chụp biên nhận.
+COD đơn LX87548192: thu 74.900.000 đ. tài xế Lê Văn Châu đã chụp biên nhận.
+Kho DN1: 218 đơn chờ, 13 xe đang bốc hàng, đóng cửa lúc 21:00.
+15:26 — Tài xế Phạm Đức Hà báo kẹt xe ở Đà Nẵng, trễ khoảng 102 phút; đơn LX97851606 được báo khách.
+COD đơn LX34386027: thu 82.200.000 đ. tài xế Huỳnh Văn Lan đã chụp biên nhận.
+Shipment LX65140728 moved to status 'out for delivery' at depot DN1; vehicle 43L-632.44 has 80 kg free.
+05:37 — Đơn LX77419490 (625 kg thiết bị y tế) rời kho HN1 trên xe 29H-882.33, dự kiến tới Bắc Ninh sau 516 phút.
+03:57 — Đơn LX90943967 (250 kg sữa) rời kho HP2 trên xe 43R-961.92, dự kiến tới Huế sau 320 phút.
+COD đơn LX79511802: thu 89.400.000 đ. tài xế Huỳnh Hữu Hà đã chụp biên nhận.
+COD đơn LX18685785: thu 85.000.000 đ. tài xế Phan Văn Bình đã chụp biên nhận.
+Kho HP2: 13 đơn chờ, 16 xe đang bốc hàng, đóng cửa lúc 21:00.
+Kho HN1: 107 đơn chờ, 4 xe đang bốc hàng, đóng cửa lúc 21:00.
+10:22 — Tài xế Đỗ Bảo Dũng báo kẹt xe ở Cần Thơ, trễ khoảng 65 phút; đơn LX73455712 được báo khách.
+Kho HP2: 129 đơn chờ, 24 xe đang bốc hàng, đóng cửa lúc 23:30.
+Shipment LX53135722 moved to status 'out for delivery' at depot HP2; vehicle 30R-947.18 has 536 kg free.
+08:27 — Đơn LX47722426 (25 kg sữa) rời kho CT1 trên xe 65H-662.46, dự kiến tới Thanh Hóa sau 569 phút.
+08:21 — Tài xế Trần Ngọc Dũng báo kẹt xe ở Bình Dương, trễ khoảng 40 phút; đơn LX97757408 được báo khách.
+Shipment LX83010386 moved to status 'at depot' at depot DN1; vehicle 43K-992.30 has 258 kg free.
+Kho DN1: 260 đơn chờ, 6 xe đang bốc hàng, đóng cửa lúc 22:00.
+03:50 — Tài xế Võ Minh Vy báo kẹt xe ở TP. Hồ Chí Minh, trễ khoảng 28 phút; đơn LX37058074 được báo khách.
+Shipment LX28202347 moved to status 'out for delivery' at depot HP2; vehicle 51K-600.14 has 3267 kg free.
+06:52 — Tài xế Vũ Hữu Trang báo kẹt xe ở Lạng Sơn, trễ khoảng 109 phút; đơn LX45870310 được báo khách.
+COD đơn LX62515068: thu 20.200.000 đ. tài xế Phạm Hữu Dũng đã chụp biên nhận.
+Kho HP2: 239 đơn chờ, 13 xe đang bốc hàng, đóng cửa lúc 21:00.
+00:28 — Tài xế Đỗ Hữu Trang báo kẹt xe ở Lạng Sơn, trễ khoảng 105 phút; đơn LX38921497 được báo khách.
+22:34 — Đơn LX97009949 (775 kg thuốc) rời kho CT1 trên xe 36C-310.22, dự kiến tới Bình Dương sau 274 phút.
+00:27 — Đơn LX74995962 (250 kg linh kiện máy tính) rời kho HP2 trên xe 36C-623.63, dự kiến tới Vinh sau 287 phút.
+02:24 — Tài xế Phạm Thanh Bình báo kẹt xe ở TP. Hồ Chí Minh, trễ khoảng 80 phút; đơn LX97577557 được báo khách.
+Kho DN1: 167 đơn chờ, 14 xe đang bốc hàng, đóng cửa lúc 23:30.
+COD đơn LX16201293: thu 54.400.000 đ. tài xế Phan Minh Sơn đã chụp biên nhận.
+16:35 — Đơn LX29898587 (675 kg quần áo) rời kho HP2 trên xe 29L-670.65, dự kiến tới Bắc Ninh sau 375 phút.
+Shipment LX60292544 moved to status 'failed delivery' at depot CT1; vehicle 30R-603.11 has 1499 kg free.
+05:32 — Tài xế Huỳnh Hữu Vy báo kẹt xe ở Quy Nhơn, trễ khoảng 64 phút; đơn LX48067717 được báo khách.
+05:23 — Đơn LX35438370 (225 kg thuốc) rời kho CT1 trên xe 43L-515.29, dự kiến tới Quy Nhơn sau 446 phút.
+06:45 — Đơn LX41245192 (550 kg linh kiện máy tính) rời kho HP2 trên xe 51H-180.64, dự kiến tới Bình Dương sau 362 phút.
+COD đơn LX25762328: thu 69.600.000 đ. tài xế Đặng Văn Khoa đã chụp biên nhận.
+01:25 — Tài xế Lê Đức Trang báo kẹt xe ở Nha Trang, trễ khoảng 66 phút; đơn LX69588788 được báo khách.
+00:54 — Tài xế Hoàng Ngọc An báo kẹt xe ở Lạng Sơn, trễ khoảng 116 phút; đơn LX43128671 được báo khách.
+COD đơn LX51271646: thu 26.900.000 đ. tài xế Hoàng Văn Trang đã chụp biên nhận.
+09:35 — Đơn LX17774191 (625 kg cà phê) rời kho HP2 trên xe 43R-819.99, dự kiến tới Hà Nội sau 478 phút.
+COD đơn LX35152805: thu 43.400.000 đ. tài xế Lê Bảo Vy đã chụp biên nhận.
+COD đơn LX30859905: thu 30.800.000 đ. tài xế Hoàng Bảo An đã chụp biên nhận.
+COD đơn LX66139856: thu 57.600.000 đ. tài xế Trần Đức Dũng đã chụp biên nhận.
+14:34 — Đơn LX98210310 (450 kg sữa) rời kho HN1 trên xe 29L-409.56, dự kiến tới Quảng Ninh sau 275 phút.
+07:22 — Đơn LX24194230 (350 kg sữa) rời kho HN1 trên xe 36R-111.53, dự kiến tới Lạng Sơn sau 117 phút.
+07:11 — Đơn LX48474131 (300 kg thiết bị y tế) rời kho DN1 trên xe 36K-125.77, dự kiến tới Đồng Nai sau 291 phút.
+Shipment LX41703556 moved to status 'at depot' at depot HP2; vehicle 29C-903.35 has 3055 kg free.
+Shipment LX92681142 moved to status 'in transit' at depot DN1; vehicle 51K-137.91 has 254 kg free.
+COD đơn LX90024133: thu 21.900.000 đ. tài xế Võ Đức Nam đã chụp biên nhận.
+COD đơn LX21350784: thu 31.600.000 đ. tài xế Trần Thanh Dũng đã chụp biên nhận.
+10:01 — Đơn LX76319083 (375 kg điện thoại) rời kho CT1 trên xe 43K-762.90, dự kiến tới Huế sau 379 phút.
+Kho HP2: 146 đơn chờ, 22 xe đang bốc hàng, đóng cửa lúc 23:30.
+Kho CT1: 161 đơn chờ, 23 xe đang bốc hàng, đóng cửa lúc 21:00.
+09:12 — Tài xế Nguyễn Ngọc Lan báo kẹt xe ở Quảng Ninh, trễ khoảng 40 phút; đơn LX44931128 được báo khách.
+Kho HCM3: 300 đơn chờ, 2 xe đang bốc hàng, đóng cửa lúc 23:30.
+Shipment LX17704387 moved to status 'out for delivery' at depot HP2; vehicle 36R-797.15 has 364 kg free.
+12:36 — Đơn LX62456213 (125 kg phân bón) rời kho CT1 trên xe 30L-599.97, dự kiến tới Đà Nẵng sau 287 phút.
+COD đơn LX58138988: thu 8.600.000 đ. tài xế Trần Thanh Hà đã chụp biên nhận.
+08:48 — Tài xế Đặng Thanh Dũng báo kẹt xe ở Bình Dương, trễ khoảng 116 phút; đơn LX64501615 được báo khách.
+18:29 — Tài xế Bùi Thị Khoa báo kẹt xe ở Hà Nội, trễ khoảng 88 phút; đơn LX97066931 được báo khách.
+COD đơn LX39612234: thu 49.200.000 đ. tài xế Phạm Thu Hà đã chụp biên nhận.
+COD đơn LX46524347: thu 4.800.000 đ. tài xế Nguyễn Thanh Quân đã chụp biên nhận.
+Shipment LX54683847 moved to status 'out for delivery' at depot HP2; vehicle 15C-325.52 has 3429 kg free.
+Kho HN1: 263 đơn chờ, 11 xe đang bốc hàng, đóng cửa lúc 21:00.
+COD đơn LX73760320: thu 84.700.000 đ. tài xế Huỳnh Thu An đã chụp biên nhận.
+07:11 — Đơn LX42567990 (300 kg điện thoại) rời kho CT1 trên xe 43H-867.52, dự kiến tới Bình Dương sau 260 phút.
+COD đơn LX66309760: thu 83.200.000 đ. tài xế Nguyễn Hữu Giang đã chụp biên nhận.
+Kho CT1: 289 đơn chờ, 10 xe đang bốc hàng, đóng cửa lúc 21:00.
+Shipment LX71090056 moved to status 'in transit' at depot HCM3; vehicle 29L-138.13 has 1591 kg free.
+Shipment LX69731629 moved to status 'in transit' at depot DN1; vehicle 43H-584.53 has 687 kg free.
+Shipment LX64839680 moved to status 'in transit' at depot HCM3; vehicle 29C-630.76 has 3525 kg free.
+15:06 — Tài xế Hoàng Thị Mai báo kẹt xe ở Quảng Ninh, trễ khoảng 65 phút; đơn LX69239221 được báo khách.
+Shipment LX36952782 moved to status 'at depot' at depot HN1; vehicle 29L-734.63 has 2608 kg free.
+COD đơn LX61650839: thu 68.400.000 đ. tài xế Võ Bảo Lan đã chụp biên nhận.
+COD đơn LX87015610: thu 38.700.000 đ. tài xế Trần Quang Trang đã chụp biên nhận.
+03:15 — Đơn LX91213250 (275 kg thuốc) rời kho HP2 trên xe 36C-326.36, dự kiến tới Huế sau 295 phút.
+13:56 — Đơn LX84636871 (550 kg điện thoại) rời kho HN1 trên xe 36R-983.12, dự kiến tới Bình Dương sau 567 phút.
+12:35 — Đơn LX53498791 (450 kg phân bón) rời kho HP2 trên xe 30H-944.64, dự kiến tới Lạng Sơn sau 412 phút.
+Kho HP2: 193 đơn chờ, 18 xe đang bốc hàng, đóng cửa lúc 22:00.
+Kho HP2: 247 đơn chờ, 8 xe đang bốc hàng, đóng cửa lúc 22:00.
+Kho DN1: 151 đơn chờ, 3 xe đang bốc hàng, đóng cửa lúc 21:00.
+15:09 — Tài xế Trần Quang Khoa báo kẹt xe ở Lạng Sơn, trễ khoảng 77 phút; đơn LX63496818 được báo khách.
+03:36 — Đơn LX11797455 (550 kg sữa) rời kho HP2 trên xe 29K-529.79, dự kiến tới TP. Hồ Chí Minh sau 334 phút.
+Shipment LX11129704 moved to status 'at depot' at depot HN1; vehicle 65R-557.74 has 3066 kg free.
+Shipment LX50935275 moved to status 'in transit' at depot CT1; vehicle 36R-861.44 has 3950 kg free.
+COD đơn LX11809732: thu 36.600.000 đ. tài xế Đặng Thanh Phúc đã chụp biên nhận.
+Shipment LX41365146 moved to status 'delivered' at depot CT1; vehicle 29L-545.27 has 2772 kg free.
+10:25 — Tài xế Phan Bảo Châu báo kẹt xe ở Quy Nhơn, trễ khoảng 48 phút; đơn LX65417441 được báo khách.
+22:50 — Đơn LX43733785 (525 kg đồ gỗ) rời kho HCM3 trên xe 65R-942.42, dự kiến tới Vinh sau 71 phút.
+10:23 — Tài xế Đặng Ngọc Giang báo kẹt xe ở Hải Phòng, trễ khoảng 19 phút; đơn LX20399939 được báo khách.
+COD đơn LX65198927: thu 40.300.000 đ. tài xế Nguyễn Quang Lan đã chụp biên nhận.
+Kho HP2: 226 đơn chờ, 17 xe đang bốc hàng, đóng cửa lúc 23:30.
+Shipment LX26867246 moved to status 'failed delivery' at depot HN1; vehicle 36C-148.24 has 844 kg free.
+COD đơn LX78467591: thu 4.900.000 đ. tài xế Vũ Bảo Vy đã chụp biên nhận.
+Kho CT1: 12 đơn chờ, 20 xe đang bốc hàng, đóng cửa lúc 22:00.
+COD đơn LX46047695: thu 5.900.000 đ. tài xế Phạm Thanh Sơn đã chụp biên nhận.
+COD đơn LX98368376: thu 16.600.000 đ. tài xế Huỳnh Văn Sơn đã chụp biên nhận.
+Shipment LX95623873 moved to status 'in transit' at depot DN1; vehicle 15C-498.42 has 727 kg free.
+Shipment LX38212900 moved to status 'failed delivery' at depot HN1; vehicle 36K-687.46 has 3528 kg free.
+COD đơn LX74180494: thu 63.600.000 đ. tài xế Lê Thanh Phúc đã chụp biên nhận.
+Shipment LX94753459 moved to status 'delivered' at depot CT1; vehicle 51H-928.83 has 3688 kg free.
+COD đơn LX27888544: thu 14.200.000 đ. tài xế Phạm Thị Trang đã chụp biên nhận.
+04:04 — Đơn LX67701267 (175 kg linh kiện máy tính) rời kho HP2 trên xe 43R-949.50, dự kiến tới Đà Nẵng sau 392 phút.
+Shipment LX47567246 moved to status 'failed delivery' at depot HN1; vehicle 51K-784.54 has 1214 kg free.
+19:45 — Đơn LX35344425 (225 kg sữa) rời kho CT1 trên xe 30H-975.87, dự kiến tới Lạng Sơn sau 552 phút.
+23:11 — Tài xế Đặng Quang Châu báo kẹt xe ở Nha Trang, trễ khoảng 112 phút; đơn LX76850242 được báo khách.
+Kho HP2: 176 đơn chờ, 16 xe đang bốc hàng, đóng cửa lúc 23:30.
+Kho HN1: 236 đơn chờ, 2 xe đang bốc hàng, đóng cửa lúc 23:30.
+Shipment LX10533604 moved to status 'delivered' at depot HP2; vehicle 43H-612.30 has 3442 kg free.
+Shipment LX67401462 moved to status 'out for delivery' at depot HN1; vehicle 15L-415.15 has 1611 kg free.
+14:25 — Tài xế Võ Quang Lan báo kẹt xe ở Quy Nhơn, trễ khoảng 57 phút; đơn LX82281201 được báo khách.
+09:51 — Đơn LX35102794 (525 kg phân bón) rời kho DN1 trên xe 51H-639.33, dự kiến tới Quảng Ninh sau 369 phút.
+COD đơn LX81728370: thu 23.300.000 đ. tài xế Hoàng Đức Long đã chụp biên nhận.
+COD đơn LX61834538: thu 22.800.000 đ. tài xế Đỗ Hữu Châu đã chụp biên nhận.
+Shipment LX68663616 moved to status 'failed delivery' at depot DN1; vehicle 43R-944.67 has 400 kg free.
+COD đơn LX32501741: thu 11.000.000 đ. tài xế Huỳnh Quang Quân đã chụp biên nhận.
+Kho DN1: 109 đơn chờ, 13 xe đang bốc hàng, đóng cửa lúc 23:30.
+COD đơn LX69337932: thu 50.700.000 đ. tài xế Vũ Hữu Lan đã chụp biên nhận.
+Kho CT1: 62 đơn chờ, 12 xe đang bốc hàng, đóng cửa lúc 21:00.
+08:43 — Đơn LX33741017 (950 kg cà phê) rời kho HCM3 trên xe 65L-402.62, dự kiến tới Cần Thơ sau 118 phút.
+Shipment LX91263221 moved to status 'delivered' at depot CT1; vehicle 65L-581.58 has 221 kg free.
+17:50 — Tài xế Bùi Văn Dũng báo kẹt xe ở Thanh Hóa, trễ khoảng 86 phút; đơn LX60664596 được báo khách.
+Kho DN1: 114 đơn chờ, 2 xe đang bốc hàng, đóng cửa lúc 21:00.
+00:27 — Đơn LX38137478 (275 kg đồ gỗ) rời kho HCM3 trên xe 29R-297.58, dự kiến tới Quảng Ninh sau 212 phút.
+Kho HN1: 44 đơn chờ, 8 xe đang bốc hàng, đóng cửa lúc 21:00.
+19:14 — Đơn LX42279777 (950 kg quần áo) rời kho HCM3 trên xe 29L-908.26, dự kiến tới Huế sau 276 phút.
+COD đơn LX94595355: thu 50.000.000 đ. tài xế Bùi Văn Sơn đã chụp biên nhận.
+COD đơn LX81698020: thu 36.800.000 đ. tài xế Bùi Thanh Quân đã chụp biên nhận.
+11:43 — Tài xế Hoàng Bảo Giang báo kẹt xe ở Vinh, trễ khoảng 44 phút; đơn LX31728842 được báo khách.
+Kho DN1: 193 đơn chờ, 11 xe đang bốc hàng, đóng cửa lúc 22:00.
+COD đơn LX32083244: thu 6.500.000 đ. tài xế Nguyễn Thu Giang đã chụp biên nhận.
+COD đơn LX59967218: thu 23.500.000 đ. tài xế Huỳnh Thanh Nam đã chụp biên nhận.
+COD đơn LX26674882: thu 79.200.000 đ. tài xế Nguyễn Quang Long đã chụp biên nhận.
+10:16 — Tài xế Đặng Hữu Hà báo kẹt xe ở Vinh, trễ khoảng 27 phút; đơn LX59129431 được báo khách.
+Kho CT1: 155 đơn chờ, 14 xe đang bốc hàng, đóng cửa lúc 21:00.
+Shipment LX65165453 moved to status 'out for delivery' at depot HP2; vehicle 15L-685.84 has 2528 kg free.
+Shipment LX76712150 moved to status 'delivered' at depot HN1; vehicle 43R-656.21 has 1857 kg free.
+COD đơn LX95275808: thu 75.400.000 đ. tài xế Vũ Thu Dũng đã chụp biên nhận.
+04:45 — Tài xế Nguyễn Bảo Giang báo kẹt xe ở Hà Nội, trễ khoảng 76 phút; đơn LX46283850 được báo khách.
+COD đơn LX87434295: thu 64.500.000 đ. tài xế Vũ Thu Quân đã chụp biên nhận.
+15:27 — Đơn LX84270382 (675 kg sữa) rời kho HCM3 trên xe 51C-710.74, dự kiến tới Thanh Hóa sau 405 phút.
+Shipment LX76929733 moved to status 'out for delivery' at depot CT1; vehicle 65K-677.44 has 2744 kg free.
+17:28 — Tài xế Phạm Quang Mai báo kẹt xe ở Vinh, trễ khoảng 44 phút; đơn LX63084075 được báo khách.
+11:03 — Tài xế Trần Quang Hà báo kẹt xe ở Đồng Nai, trễ khoảng 60 phút; đơn LX83209472 được báo khách.
+COD đơn LX67873929: thu 74.300.000 đ. tài xế Phạm Minh Mai đã chụp biên nhận.
+01:56 — Đơn LX11846794 (75 kg sữa) rời kho HP2 trên xe 36C-182.63, dự kiến tới Đồng Nai sau 551 phút.
+Kho DN1: 8 đơn chờ, 21 xe đang bốc hàng, đóng cửa lúc 22:00.
+COD đơn LX81463526: thu 17.600.000 đ. tài xế Nguyễn Đức Vy đã chụp biên nhận.
+22:26 — Đơn LX33291350 (300 kg thiết bị y tế) rời kho HP2 trên xe 65H-199.61, dự kiến tới TP. Hồ Chí Minh sau 288 phút.
+03:49 — Tài xế Lê Thị Vy báo kẹt xe ở Hà Nội, trễ khoảng 16 phút; đơn LX63189251 được báo khách.
+COD đơn LX79186654: thu 2.400.000 đ. tài xế Vũ Thanh Hà đã chụp biên nhận.
+23:18 — Tài xế Bùi Thu Sơn báo kẹt xe ở Lạng Sơn, trễ khoảng 77 phút; đơn LX37463152 được báo khách.
+Shipment LX42449810 moved to status 'out for delivery' at depot HP2; vehicle 51L-530.38 has 400 kg free.
+Shipment LX12924638 moved to status 'delivered' at depot HN1; vehicle 65L-357.61 has 47 kg free.

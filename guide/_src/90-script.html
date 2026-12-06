@@ -1,0 +1,368 @@
+
+  </div></div>
+</section>
+</div>
+
+<div class="search" id="search" role="dialog" aria-label="Tìm">
+  <div class="box"><input id="q" type="search" placeholder="Tìm: cache-reuse, -np, KLD, knee, port…" autocomplete="off">
+    <ul id="qres"></ul><div class="hint"><kbd>↑</kbd> <kbd>↓</kbd> chọn · <kbd>Enter</kbd> mở · <kbd>Esc</kbd> đóng</div></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS="http://www.w3.org/2000/svg";
+const store={get(k,d){try{const v=localStorage.getItem("n22g:"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("n22g:"+k,JSON.stringify(v))}catch(e){}}};
+function el(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e}
+function h(html){const t=document.createElement("template");t.innerHTML=html.trim();return t.content.firstElementChild}
+function rng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+const fmt=(x,d=2)=>Number.isFinite(x)?x.toFixed(d):"–";
+
+/* ================= shell ================= */
+const boards=$$(".board"), toc=$("#toc"); let cur=0;
+const seen=new Set(store.get("seen",[]));
+let lastGroup="";
+boards.forEach((b,i)=>{
+  if(b.dataset.group!==lastGroup){lastGroup=b.dataset.group;toc.appendChild(h(`<h6>${lastGroup}</h6>`))}
+  const a=h(`<a href="#${b.id}"><i style="background:var(--${b.dataset.sec});color:var(--${b.dataset.sec})"></i><span>${b.dataset.title}</span></a>`);
+  a.addEventListener("click",e=>{e.preventDefault();show(i);$("#rail").classList.remove("open")});
+  toc.appendChild(a);b._a=a;
+});
+function show(i,push=true){
+  i=Math.max(0,Math.min(boards.length-1,i));
+  if(document.activeElement&&boards[cur].contains(document.activeElement))document.activeElement.blur();
+  boards[cur].classList.remove("on");boards[cur]._a.classList.remove("on");
+  cur=i;const b=boards[i];b.classList.add("on");b._a.classList.add("on");b._a.scrollIntoView({block:"nearest"});
+  seen.add(b.id);store.set("seen",[...seen]);boards.forEach(x=>x._a.classList.toggle("seen",seen.has(x.id)&&x!==b));
+  $("#crumb").textContent=b.dataset.group+" · "+b.dataset.title;
+  $("#count").textContent=(i+1)+" / "+boards.length;
+  const bar=$("#progbar");bar.style.width=((i+1)/boards.length*100)+"%";bar.style.setProperty("--cur",`var(--${b.dataset.sec})`);bar.style.background=`var(--${b.dataset.sec})`;
+  if(push)history.replaceState(null,"","#"+b.id);
+  document.title="N22 Lab Copilot · "+b.dataset.title;
+  if(b._onShow)b._onShow();
+}
+function go(id){const i=boards.findIndex(b=>b.id===id);if(i>=0)show(i)}
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){e.preventDefault();go(g.dataset.go)}});
+$("#prev").onclick=()=>show(cur-1);$("#next").onclick=()=>show(cur+1);
+$("#menu").onclick=()=>$("#rail").classList.toggle("open");
+const typing=t=>t&&(t.tagName==="INPUT"&&t.type!=="range"&&t.type!=="checkbox"||t.tagName==="TEXTAREA");
+document.addEventListener("keydown",e=>{
+  if($("#search").classList.contains("on"))return;
+  if(typing(e.target))return;
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.target.type==="range"&&(e.key==="ArrowLeft"||e.key==="ArrowRight"))return;
+  if(e.key==="ArrowRight"||e.key==="PageDown"){e.preventDefault();show(cur+1)}
+  else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();show(cur-1)}
+  else if(e.key==="Home"){show(0)}else if(e.key==="End"){show(boards.length-1)}
+  else if(e.key==="/"){e.preventDefault();openSearch()}
+  else if(e.key==="d"||e.key==="D"){toggleTheme()}
+});
+/* theme */
+function applyTheme(t){if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;
+  const dark=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;$("#theme").textContent=dark?"☀ Sáng":"☾ Tối"}
+function toggleTheme(){const dark=document.documentElement.dataset.theme?document.documentElement.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
+  const t=dark?"light":"dark";store.set("theme",t);applyTheme(t)}
+applyTheme(store.get("theme",null));$("#theme").onclick=toggleTheme;
+/* copy buttons on terminals */
+$$("pre.term,pre.code").forEach(p=>{if(p.closest("#rcBody")||p.classList.contains("nocopy"))return;
+  if(p.classList.contains("code"))p.style.position="relative";
+  const b=h(`<button class="copy" type="button">copy</button>`);
+  b.onclick=()=>{const txt=p.innerText.replace(/^copy\n?/,"").split("\n").filter(l=>!/^\s*(FAIL|INFO|ĐỦ|CHƯA|#\s*hoặc)/.test(l)).map(l=>l.replace(/^\$ /,"")).join("\n").trim();
+    (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{b.textContent="đã copy";b.classList.add("done");setTimeout(()=>{b.textContent="copy";b.classList.remove("done")},1400)}).catch(()=>{b.textContent="chọn tay"})};
+  p.prepend(b)});
+
+function acc(id,items,open=[]){$("#"+id).innerHTML=items.map(([q,a],i)=>`<details${open.includes(i)?" open":""}><summary>${q}</summary><div>${a}</div></details>`).join("")}
+const nf=x=>Math.round(x).toLocaleString("en-US");
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+
+/* ================= reference data (GV runs, injected by build.py) ================= */
+const REF=__REF__;
+const vn=(x,d=0)=>Number.isFinite(x)?x.toLocaleString("vi-VN",{minimumFractionDigits:d,maximumFractionDigits:d}):"–";
+const chipset=(host,items,cur,on)=>{const el_=$(host);el_.innerHTML=items.map(([k,l])=>`<button type="button" class="chip${k===cur?" on":""}" data-k="${k}">${l}</button>`).join("");
+  el_.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;$$(".chip",el_).forEach(c=>c.classList.toggle("on",c===b));on(b.dataset.k)}};
+
+/* ================= cover ================= */
+(function(){const c4=REF.sweep.curves.find(c=>c.np===4)||REF.sweep.curves[0];
+  const best=REF.sweep.curves.filter(c=>c.knee!=null).sort((a,b)=>b.knee-a.knee||a.np-b.np)[0]||c4;
+  $("#recNp").textContent="-np "+best.np;
+  $("#recKnee").textContent=best.knee!=null?`${vn(best.knee,2)} req/s · p95 TTFT ≤ ${REF.sweep.slo.ttft_p95_s} s`:"không có mức nào dưới SLO";
+  $$("#coverQs .q").forEach(q=>q.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go(q.dataset.go)}}));
+})();
+
+/* ================= setup: RAM tier + memory bar ================= */
+(function(){
+  const TIERS={
+    "8":{tier:"8gb",model:"Qwen3-1.7B",files:"Q4_K_M 1,1 GB · Q8_0 1,8 GB",w:1.83,kvTok:114688,note:"Đề dùng 8B; 1.7B đo cùng cơ chế. Ghi rõ trong REPORT."},
+    "16":{tier:"16gb",model:"Qwen3-8B",files:"Q4_K_M 5,0 GB · Q8_0 8,7 GB",w:4.68,kvTok:147456,note:"Model của đề. Task 3 chạy Q8_0 (8,1 GiB) khi tắt app khác."},
+    "24":{tier:"16gb",model:"Qwen3-8B",files:"Q4_K_M 5,0 GB · Q8_0 8,7 GB",w:4.68,kvTok:147456,note:"Dư chỗ cho -np 8 và KV f16."},
+    "32":{tier:"16gb",model:"Qwen3-8B",files:"Q4_K_M 5,0 GB · Q8_0 8,7 GB",w:4.68,kvTok:147456,note:"Muốn thêm: tải Q8_0 để chạy sweep với cả hai bản."}};
+  let ram=store.get("ram","16"),np=4;
+  chipset("#ramChips",[["8","8 GB"],["16","16 GB"],["24","24 GB"],["32","32 GB+"]],ram,k=>{ram=k;store.set("ram",k);draw()});
+  chipset("#memNp",[["1","1"],["2","2"],["4","4"],["8","8"]],"4",k=>{np=+k;draw()});
+  function draw(){const T=TIERS[ram],R=+ram;
+    $("#tierBox").innerHTML=`<i>model</i><b>${T.model}</b><i>tải</i><span>${T.files}</span><i>lệnh</i><code>python tools/get_models.py --tier ${T.tier}</code><i>ghi chú</i><span>${T.note}</span>`;
+    $("#getTier").textContent="--tier "+T.tier;
+    const kv=np*4096*T.kvTok/2**30, os=Math.min(4.5,R*0.28), rt=0.6, used=T.w+kv+rt+os, gpuCap=R<=16?R*0.75:R*0.8;
+    const pc=x=>Math.max(0,x/R*100).toFixed(1)+"%";
+    $("#memBar").innerHTML=`<span class="w" style="width:${pc(T.w)}">weights ${vn(T.w,1)}</span><span class="k" style="width:${pc(kv)}">KV ${vn(kv,1)}</span><span class="o" style="width:${pc(rt+os)}">OS + app</span><span class="f" style="width:${pc(R-used)}">${R-used>0?"còn "+vn(R-used,1):""}</span>`;
+    const over=used>R||T.w+kv+rt>gpuCap;$("#memBar").classList.toggle("over",over);
+    $("#memNote").innerHTML=(over?`<b style="color:var(--bad)">Không vừa.</b> Giảm -np, dùng KV q8_0 (<code>-ctk q8_0 -ctv q8_0</code>), hoặc model nhỏ hơn. `:"")+
+      `GiB. KV = ${np} slot × 4.096 token × ${vn(T.kvTok/1024)} KiB. ${R<=16?"Trên Mac, GPU chỉ được dùng ~75 % RAM (llama.cpp báo 12.124 MiB trên máy 16 GB).":""}`}
+  draw();
+})();
+
+/* ================= task 1: KV calculator ================= */
+(function(){
+  const CFG=Object.fromEntries(REF.kv.calc.map(r=>[r.config.replace(".json",""),r]));
+  const order=["Qwen3-0.6B","Qwen3-1.7B","Qwen3-4B","Qwen3-8B","Qwen3-14B"].filter(k=>CFG[k]);
+  const BYTES={f16:2,q8_0:34/32,q4_0:18/32};
+  let m=store.get("kvM","Qwen3-8B"),ty="f16";if(!CFG[m]&&m!=="hybrid")m=order[0];
+  chipset("#kvModels",[...order.map(k=>[k,k.replace("Qwen3-","")]),["hybrid","Qwen4-35B-A3B ⚠"]],m,k=>{m=k;store.set("kvM",k);draw()});
+  chipset("#kvType",[["f16","f16"],["q8_0","q8_0"],["q4_0","q4_0"]],ty,k=>{ty=k;draw()});
+  const C=$("#kvCtx");C.oninput=draw;
+  function draw(){const hy=m==="hybrid";$("#kv").classList.toggle("hybrid",hy);
+    if(hy){$("#kvTrapTxt").textContent="Qwen4-35B-A3B là model hybrid: phần lớn layer là Gated DeltaNet (một state cố định mỗi request, không lớn theo context), chỉ vài layer full attention giữ KV. Hàm trong servekit/kv.py từ chối model này thay vì trả một số sai.";
+      $("#kvFormula").innerHTML="";$("#kvRes").innerHTML="";$("#kvCmp").innerHTML="";$("#kvGrid").innerHTML="";return}
+    const r=CFG[m],ctx=Math.round(2**(+C.value)/256)*256,bpt=2*r.layers*r.kv_heads*r.head_dim*BYTES[ty];
+    $("#kvCtxO").textContent=vn(ctx);
+    $("#kvFormula").innerHTML=`<span>2 <em>K,V</em></span>×<span><b>${r.layers}</b> <em>layers</em></span>×<span><b>${r.kv_heads}</b> <em>kv_heads</em></span>×<span><b>${r.head_dim}</b> <em>head_dim</em></span>×<span><b>${ty==="f16"?2:vn(BYTES[ty],3)}</b> <em>byte</em></span>=<span><b>${vn(bpt)}</b> <em>byte/token</em></span>`;
+    const mib=bpt*ctx/2**20;
+    $("#kvRes").innerHTML=`<div class="stat"><b>${vn(bpt/1024,1)}</b><span>KiB mỗi token</span></div><div class="stat"><b>${vn(mib,mib<100?1:0)}</b><span>MiB ở ${vn(ctx)} token</span></div><div class="stat"><b>${vn(mib*4/1024,2)}</b><span>GiB nếu -np 4 × context này</span></div>`;
+    const chk=m==="Qwen3-0.6B"&&ctx===4096?REF.kv.checks.find(c=>c.cache_type===ty):null;
+    $("#kvCmp").innerHTML=chk?`<span>llama-server báo (GV đo, -c 4096)</span><b>${vn(chk.server_mib,2)} MiB</b><span class="ok">lệch ${vn(chk.diff_pct,1)} %</span>`
+      :`<span class="muted">Đặt 0.6B và context 4.096 để xem số server GV đã đo; các cỡ khác: chạy <code>steps/1_kv.py --model …</code></span><span></span><span></span>`;
+    const g=$("#kvGrid");g.style.setProperty("--cols",r.kv_heads*2);
+    g.style.setProperty("--rows",r.layers);
+    g.innerHTML=Array.from({length:r.layers*r.kv_heads*2},(_,i)=>`<i class="${(i%(r.kv_heads*2))>=r.kv_heads?"v":""}"></i>`).join("");
+    $("#kvGridCap").textContent=`${r.layers} layer × (${r.kv_heads} K + ${r.kv_heads} V) = ${r.layers*r.kv_heads*2} vector ${r.head_dim} số, mỗi token`}
+  C.value=12;draw();
+})();
+
+/* ================= task 2: prompt order ================= */
+(function(){
+  const BLK=2971,TQ=61,TIME=16,NOTE=52,Q=45;
+  let lay="A",eng="llama",guessX=null,guessR=null;
+  chipset("#poLayout",[["A","A"],["B","B"],["Br","B + reuse 256"],["T","bỏ đoạn đầu + reuse"]],lay,k=>{lay=k;draw()});
+  chipset("#poEngine",[["llama","llama.cpp · theo slot"],["vllm","vLLM/SGLang · block 64"]],eng,k=>{eng=k;draw()});
+  const seg=(cls,n,lab,tot)=>`<span class="${cls}" style="flex:0 0 ${(n/tot*100).toFixed(2)}%" title="${lab}: ${n} token">${n/tot>.07?lab:""}</span>`;
+  function plan(){ // [prev segments], [now segments with status], recomputed tokens
+    if(lay==="A"){const prev=[["miss",BLK,"system + 18 tool"],["miss",TQ,"giờ + câu hỏi"]];
+      const hit=eng==="llama"?BLK+3:Math.floor(BLK/64)*64;
+      return{prev,now:[["hit",hit,"lấy từ cache"],["miss",BLK+TQ-hit,"tính lại"]],re:BLK+TQ-hit,why:eng==="llama"?"Khối 2.971 token giống hệt lượt trước và đứng đầu: llama.cpp so từ token đầu, khớp tới hết khối.":"Mọi block 64 token của khối cố định có cùng hash chuỗi với lượt trước; chỉ block cuối dở dang và phần giờ + câu hỏi phải tính."}}
+    if(lay==="B"||lay==="Br"){const prev=[["miss",TIME,"giờ"],["miss",BLK,"system + 18 tool"],["miss",Q,"câu hỏi"]];
+      const hit=eng==="llama"?14:0;
+      return{prev,now:[["hit",hit,""],["chg",TIME-hit,"giờ đổi"],["miss",BLK,"tính lại cả khối"],["miss",Q,""]],re:TIME-hit+BLK+Q,
+        why:eng==="llama"?(lay==="Br"?"Server có thử reuse (log: trying to reuse chunks) nhưng vòng lặp chỉ bỏ qua token thừa trong cache, không bỏ qua token mới của prompt: token giây đã đổi chặn mọi khớp phía sau.":"Khớp 14 token đầu (tới chữ số giờ), rồi lệch: mọi token sau phải tính lại."):
+        "Block đầu chứa giờ đã đổi → hash khác → mọi block sau (hash nối chuỗi) cũng khác. Không có --cache-reuse trong vLLM: thứ tự là tất cả."}}
+    const prev=[["miss",NOTE,"ghi chú ca trước"],["miss",BLK,"system + 18 tool"],["miss",Q,"câu hỏi"]];
+    if(eng==="llama")return{prev,now:[["gone",NOTE,"đã bỏ"],["hit",BLK+5,"dịch KV, dùng lại"],["miss",Q-5,""]],re:Q-5,shift:true,
+      why:"Prompt mới = prompt cũ bỏ đi một đoạn. Vòng reuse bỏ qua đoạn thừa trong cache rồi dịch KV của khối 2.971 token lên trước (KV shifting). Đây là việc --cache-reuse sinh ra để làm."};
+    return{prev,now:[["miss",BLK+Q,"tính lại"]],re:BLK+Q,why:"Block đầu của prompt mới khác block đầu cũ → hash chuỗi khác từ đầu. Hash chain chỉ dùng lại prefix giống từ token đầu tiên."}}
+  function draw(){const p=plan(),tp=p.prev.reduce((s,x)=>s+x[1],0),tn=p.now.reduce((s,x)=>s+x[1],0),tot=Math.max(tp,tn);
+    $("#poPrev").innerHTML=p.prev.map(([c,n,l])=>seg("miss",n,l,tot)).join("")+(tp<tot?seg("gone",tot-tp,"",tot):"");
+    $("#poNow").innerHTML=p.now.filter(x=>x[1]>0).map(([c,n,l])=>seg(c,n,l,tot)).join("");
+    $("#poPrevN").textContent=vn(tp)+" token";$("#poNowN").textContent=vn(tn-(p.shift?NOTE:0))+" token";
+    const pp=3018/(REF.po.runs.find(r=>r.variant.startsWith("B·reuse 0")).ttft_ms/1000);
+    $("#poVerdict").innerHTML=`<span class="muted">tính lại</span><b>${vn(p.re)} token</b><span class="muted">ước tính TTFT</span><b>${vn(p.re/pp*1000+40)} ms <span class="muted small">(0.6B ở ${vn(pp)} token/s prefill) · 8B: ~${vn(p.re/85+.3,1)} s</span></b><span class="muted">vì sao</span><span class="small">${p.why}</span>`}
+  draw();
+  chipset("#poGuess",[["2","~2×"],["10","~10×"],["50","~50×"],["500","~500×"]],null,k=>{guessX=k;upd()});
+  const rg=h(`<div class="guess" style="margin-top:.2em"></div>`);$("#poGuess").after(rg);rg.id="poGuessR";
+  chipset("#poGuessR",[["y","reuse cứu được B"],["n","reuse không cứu được"]],null,k=>{guessR=k;upd()});
+  function upd(){$("#poReveal").disabled=!(guessX&&guessR)}
+  $("#poReveal").onclick=()=>{$("#prompt").classList.add("revealed");store.set("poRev",1);fill()};
+  function fill(){const R=REF.po.runs;$("#poTable").innerHTML=R.map(r=>`<tr><td>${r.variant}</td><td><b>${vn(r.ttft_ms)} ms</b></td><td>${vn(r.prompt_n)}</td><td>${vn(r.cache_n)}</td></tr>`).join("")+
+      REF.po.trim.filter(t=>t.req.startsWith("new")).map(t=>`<tr><td>bỏ đoạn đầu · reuse ${t.reuse}</td><td><b>${vn(t.ttft_ms)} ms</b></td><td></td><td>${vn(t.cache_n)}</td></tr>`).join("");
+    const a=R[0].ttft_ms,b=R[1].ttft_ms;
+    $("#poLesson").innerHTML=`B chậm hơn A ${vn(b/a)} lần. GV đoán reuse sẽ cứu được B, và đã sai: nó chỉ cứu khi một đoạn bị <b>bỏ</b> (dòng cuối: ${vn(REF.po.trim.find(t=>t.reuse>0&&t.req.startsWith("new"))?.ttft_ms)} ms). ${guessX?`Bạn đoán ~${guessX}× và "${guessR==="y"?"cứu được":"không cứu được"}".`:""} Với Qwen3-8B trên cùng máy, một lượt B mất ${REF.probe8b.prompt_order_3k.cold_ttft_s.map(x=>vn(x,0)).join("–")} s.`}
+  if(store.get("poRev",0)){$("#prompt").classList.add("revealed");fill()}
+})();
+
+/* ================= task 3: quant gate ================= */
+(function(){
+  const rows=REF.quant.rows,ref=rows.reduce((a,b)=>a.gib>b.gib?a:b);
+  const K=$("#gK"),T=$("#gT"),V=$("#gV");let locked=false;
+  const outs=()=>{$("#gKo").textContent=vn(+K.value,3);$("#gTo").textContent=T.value+" %";$("#gVo").textContent=V.value+" đ"};
+  [K,T,V].forEach(x=>x.oninput=()=>{outs();draw()});
+  $("#gLock").onclick=()=>{locked=true;$("#qGate").classList.add("locked");$("#gLock").disabled=true;draw()};
+  $("#gReset").onclick=()=>{locked=false;$("#qGate").classList.remove("locked");$("#gLock").disabled=false;draw()};
+  const mx={tg:Math.max(...rows.map(r=>r.tg)),pp:Math.max(...rows.map(r=>r.pp))};
+  function draw(){const k=+K.value,t=+T.value,v=+V.value;
+    $("#qTable").innerHTML=rows.map(r=>{const drop=(ref.vi-r.vi)/r.n*100,d1=r.kld<=k&&r.top>=t,d3=drop<=v,ok=d1&&d3;
+      const pf=!locked?`<span class="pf h">?</span>`:`<span class="pf ${ok?"p":"f"}">${ok?"QUA":"TRƯỢT"}</span>${!ok?`<div class="tiny muted">${!d1?"cửa 1":""}${!d1&&!d3?" + ":""}${!d3?"cửa 3":""}</div>`:""}`;
+      return `<tr><td><b>${r.model.replace("Qwen3-0.6B-","")}</b></td><td>${vn(r.gib,2)}</td><td><span class="bar" style="width:${r.tg/mx.tg*3}em"></span>${vn(r.tg,1)}<span class="tiny muted"> ±${vn(r.tg_sd,1)}</span></td><td>${vn(r.pp)}</td><td>${vn(r.kld,4)}</td><td>${vn(r.top,2)} %</td><td>${r.vi}</td><td>${pf}</td></tr>`}).join("");
+    const q4=rows.find(r=>/Q4/.test(r.model)),q8=rows.find(r=>/Q8/.test(r.model));
+    $("#qLesson").innerHTML=!locked?`<b class="k">Vì sao phải chốt trước</b>Nhìn số rồi mới đặt ngưỡng thì ngưỡng luôn vừa với bản bạn đã thích. Đặt ba ngưỡng, bấm <b>Chốt</b>, rồi mới thấy bản nào qua.`
+      :`<b class="k">Đọc bảng</b>Q4_K_M nhanh hơn Q8_0 ${vn((q4.tg/q8.tg-1)*100)} % ở decode, prefill không nhanh hơn. Đổi lại: KLD ×${vn(q4.kld/q8.kld)} và ${q8.vi-q4.vi} câu tiếng Việt. Q8_0 hơn BF16 ${q8.vi-ref.vi} câu: 30 câu không phân biệt nổi chênh ±1.`}
+  outs();draw();
+})();
+
+/* ================= task 4: knee simulator + measured chart ================= */
+(function(){
+  const S=$("#kSim"),CH=$("#kChart");
+  let np=2,loop="open",rate=+$("#kRate").value;
+  chipset("#kNp",[["1","-np 1"],["2","2"],["4","4"],["8","8"]],"2",k=>{np=+k;reset()});
+  chipset("#kLoop",[["open","open-loop"],["closed","closed-loop (8 user)"]],"open",k=>{loop=k;reset()});
+  $("#kRate").oninput=e=>{rate=+e.target.value;$("#kRateO").textContent=vn(rate,2)+"/s";reset()};
+  $("#kReset").onclick=reset;
+  // service model from GV measurements (0.6B Q4_K_M, shared prefix in cache): ITL grows with active slots
+  // calibrated per -np from the measured sweep: highest completed req/s when full (cap) -> time per request with k slots busy
+  const OUT=32,PRE=0.06,CAP={};REF.sweep.curves.forEach(c=>CAP[c.np]=Math.max(...c.pts.map(p=>p.done||0)));
+  const ks=Object.keys(CAP).map(Number).sort((a,b)=>a-b),T=k=>{let lo=ks[0],hi=ks[ks.length-1];for(const x of ks){if(x<=k)lo=x;if(x>=k){hi=x;break}}
+    const t=x=>x/CAP[x];return lo===hi?t(lo):t(lo)+(t(hi)-t(lo))*(k-lo)/(hi-lo)};
+  const itl=k=>Math.max(0.005,(T(k)-PRE)/OUT);
+  let st,raf,last;
+  function reset(){const rnd=rng(22);st={t:0,next:0,q:[],slots:Array(np).fill(null),done:[],id:0,rnd,users:loop==="closed"?8:0,wait:[]};
+    if(loop==="closed")for(let i=0;i<8;i++)st.q.push(newReq());
+    $("#kRateO").textContent=vn(rate,2)+"/s";if(raf)cancelAnimationFrame(raf);last=null;raf=requestAnimationFrame(tick);drawStats()}
+  function newReq(){return{id:st.id++,arr:st.t,start:null,first:null,tok:0,y:0}}
+  function step(dt){st.t+=dt;
+    if(loop==="open"){while(st.next<=st.t){st.q.push({...newReq(),arr:st.next});st.next+=-Math.log(1-st.rnd())/rate}}
+    const act=st.slots.filter(Boolean).length,it=itl(Math.max(1,act));
+    st.slots.forEach((r,i)=>{if(!r)return;const age=st.t-r.start;
+      if(age>=PRE){if(r.first==null)r.first=r.start+PRE;r.tok=Math.min(OUT,(age-PRE)/it)}
+      if(r.tok>=OUT){r.end=st.t;st.done.push(r);st.slots[i]=null;if(loop==="closed")st.q.push(newReq())}});
+    st.slots.forEach((r,i)=>{if(!r&&st.q.length){const n=st.q.shift();n.start=st.t;st.slots[i]=n}})}
+  function tick(ts){if(!$("#knee").classList.contains("on")){raf=requestAnimationFrame(tick);last=ts;return}
+    const dt=last==null?0:Math.min(0.1,(ts-last)/1000)*1.0;last=ts;for(let k=0;k<10;k++)step(dt/10);draw();raf=requestAnimationFrame(tick)}
+  function draw(){S.innerHTML="";const W=640,H=250;
+    el("text",{x:14,y:22,"font-size":12,fill:"var(--ink3)"},S,"hàng chờ");el("text",{x:250,y:22,"font-size":12,fill:"var(--ink3)"},S,`${np} slot (${vn(itl(Math.max(1,st.slots.filter(Boolean).length))*1000)} ms/token lúc này)`);el("text",{x:560,y:22,"font-size":12,fill:"var(--ink3)"},S,"xong");
+    const qn=st.q.length;st.q.slice(0,60).forEach((r,i)=>{const w=st.t-r.arr;el("circle",{cx:220-(i%10)*20,cy:46+Math.floor(i/10)*20,r:7,fill:w>REF.sweep.slo.ttft_p95_s?"var(--bad)":"var(--s1)",opacity:.85},S)});
+    if(qn>60)el("text",{x:24,y:180,"font-size":13,fill:"var(--bad)","font-weight":700},S,`+${qn-60} nữa`);
+    const sh=Math.min(28,190/np);
+    st.slots.forEach((r,i)=>{const y=34+i*(sh+4);el("rect",{x:250,y,width:290,height:sh,rx:5,fill:"var(--board)",stroke:"var(--line)"},S);
+      if(r){el("rect",{x:250,y,width:290*r.tok/OUT,height:sh,rx:5,fill:r.first?"var(--s1)":"var(--s4)",opacity:.8},S)}});
+    const dn=st.done.length;el("text",{x:560,y:60,"font-size":30,"font-weight":800,fill:"var(--ink)"},S,dn);
+    el("text",{x:14,y:H-14,"font-size":12,fill:"var(--ink3)"},S,`t = ${vn(st.t,1)} s · đỏ = đã chờ lâu hơn SLO ${REF.sweep.slo.ttft_p95_s} s`);
+    if(Math.floor(st.t*4)!==draw._k){draw._k=Math.floor(st.t*4);drawStats()}}
+  function drawStats(){const d=st.done.slice(-60),tt=d.map(r=>r.first-r.arr).sort((a,b)=>a-b),p95=tt.length?tt[Math.max(0,Math.ceil(.95*tt.length)-1)]:NaN;
+    const thr=st.t>2?st.done.filter(r=>r.end>st.t-10).length/Math.min(10,st.t):NaN,bad=p95>REF.sweep.slo.ttft_p95_s;
+    $("#kRo").innerHTML=`<div class="stat${bad?" badv":""}"><b>${Number.isFinite(p95)?vn(p95,2)+" s":"–"}</b><span>p95 TTFT (60 request gần nhất)</span></div><div class="stat"><b>${st.q.length}</b><span>đang chờ</span></div><div class="stat"><b>${Number.isFinite(thr)?vn(thr,2):"–"}</b><span>xong / giây</span></div><div class="stat"><b>${vn(itl(np)*1000)} ms</b><span>ITL khi đủ ${np} slot</span></div>`}
+  // measured chart
+  const best=REF.sweep.curves.filter(c=>c.knee!=null).sort((a,b)=>b.knee-a.knee||a.np-b.np)[0]||{};
+  (function(){const W=420,H=300,L=44,R=12,T=14,B=40,cs=REF.sweep.curves,xm=Math.max(...cs.flatMap(c=>c.pts.map(p=>p.rate)))*1.05,ym=Math.max(REF.sweep.slo.ttft_p95_s*2.6,5);
+    const X=r=>L+r/xm*(W-L-R),Y=s=>H-B-Math.min(s,ym)/ym*(H-T-B),col={1:"#94a3b8",2:"#2563eb",4:"var(--s1)",8:"var(--bad)"};
+    for(let v=0;v<=ym;v+=1){el("line",{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:"var(--line)"},CH);el("text",{x:L-6,y:Y(v)+4,"text-anchor":"end","font-size":11,fill:"var(--ink3)"},CH,v+" s")}
+    [...new Set(cs.flatMap(c=>c.pts.map(p=>p.rate)))].sort((a,b)=>a-b).forEach(r=>el("text",{x:X(r),y:H-B+16,"text-anchor":"middle","font-size":10,fill:"var(--ink3)"},CH,vn(r,1)));
+    el("text",{x:(L+W-R)/2,y:H-6,"text-anchor":"middle","font-size":11,fill:"var(--ink2)"},CH,"request/giây đến · vòng rỗng = hàng chờ đang dài ra");
+    el("line",{x1:L,x2:W-R,y1:Y(REF.sweep.slo.ttft_p95_s),y2:Y(REF.sweep.slo.ttft_p95_s),stroke:"var(--bad)","stroke-dasharray":"6 4","stroke-width":1.6},CH);
+    cs.forEach((c,i)=>{const pts=c.pts;el("path",{d:pts.map((p,j)=>(j?"L":"M")+X(p.rate)+","+Y(p.p95)).join(" "),fill:"none",stroke:col[c.np]||"var(--ink2)","stroke-width":c.np===best.np?3.2:2},CH);
+      pts.forEach(p=>el("circle",{cx:X(p.rate),cy:Y(p.p95),r:3.6,fill:p.stable===false?"var(--board)":(col[c.np]||"var(--ink2)"),stroke:col[c.np]||"var(--ink2)","stroke-width":1.6},CH));
+      if(c.knee!=null){const kp=pts.find(p=>p.rate===c.knee);el("circle",{cx:X(kp.rate),cy:Y(kp.p95),r:7.5,fill:"none",stroke:col[c.np],"stroke-width":2},CH)}
+      el("rect",{x:L+8,y:T+4+i*17,width:11,height:11,rx:2,fill:col[c.np]||"var(--ink2)"},CH);
+      el("text",{x:L+24,y:T+14+i*17,"font-size":11,fill:"var(--ink)"},CH,`-np ${c.np} · knee ${c.knee!=null?vn(c.knee,2):"–"}`)})})();
+  boards.find(b=>b.id==="knee")._onShow=()=>{if(!st)reset()};
+  reset();
+})();
+
+/* ================= report ================= */
+(function(){
+  const S=REF.report,keys=Object.keys(S),lab={"Khuyến nghị":"engine + quant + slot + knee + gate","1 · KV calculator":"công thức, ≥ 3 config, đối chiếu server","2 · Thứ tự prompt":"dự đoán trước, TTFT, cache_n","3 · Quant ladder và gate":"ngưỡng trước, bảng, qua/trượt","4 · Knee":"SLO, knee từng -np, giá ITL","Giới hạn":"điều có thể làm số sai"};
+  let cur=keys[0];
+  $("#repSecs").innerHTML=keys.map((k,i)=>`<div class="sec${i?"":" on"}" data-k="${k}"><i>${i?i<5?i:"!":"★"}</i><b>${k}</b><span>${lab[k]||""}</span></div>`).join("");
+  $("#repSecs").onclick=e=>{const s=e.target.closest(".sec");if(!s)return;cur=s.dataset.k;$$("#repSecs .sec").forEach(x=>x.classList.toggle("on",x===s));show_()};
+  function show_(){$("#repEx").innerHTML=esc(S[cur]).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\n/g,"<br>")}
+  show_();
+  $("#repVerify").innerHTML="<span class=\"d\">$ python verify.py   # báo cáo mẫu của GV</span>\n"+esc(REF.verify.trim()).split("\n").filter(l=>/^(PASS|FAIL|INFO)/.test(l)&&!/REPORT · mục (?!Khuyến)/.test(l)||/PASS ·/.test(l)).map(l=>l.replace(/^(PASS|FAIL|INFO)(\s+)(.{0,30}?)\s{2,}(.*)$/,(m,a,b,c,d)=>`${a}  ${c.padEnd(30)} <span class="d">${d.length>34?d.slice(0,33)+"…":d}</span>`)).map(l=>l.replace(/^PASS/,'<span class="g">PASS</span>').replace(/^FAIL/,'<span class="r">FAIL</span>').replace(/^INFO/,'<span class="y">INFO</span>')).join("\n");
+})();
+
+/* ================= faq ================= */
+const SC=`<span class="pill" style="--c:var(--bad);--ct:var(--badt)">sự cố</span>`;
+acc("faqAcc",[
+ [`Port 8792 đang bận ${SC}`,`Một llama-server cũ còn chạy (thường do tắt script bằng cách đóng terminal). macOS/Linux: <code>pkill -f "llama-server.*8792"</code>. Hoặc thêm <code>--port 8795</code> vào lệnh. Ctrl+C trong terminal luôn tắt server đúng cách.`],
+ [`Task 1 không thấy dòng KV ${SC}`,`Ở b12977 dòng <code>llama_kv_cache: size = …</code> chỉ in với <code>-v</code> (script đã bật). Build khác có thể in khác: mở <code>results/logs/kv-*.log</code>, tìm "KV". Nếu llama.cpp in hai lần, lần đầu 0,00 MiB là lượt thử "fit": lấy lần sau.`],
+ [`llama-server thoát ngay khi chạy -np 8 ${SC}`,`Hết bộ nhớ: -np 8 × 4.096 token × 144 KiB = 4,5 GiB KV cho Qwen3-8B, cộng 4,7 GiB weights. Dùng <code>--np 1 2 4</code>, hoặc thêm KV q8_0. Trang "Chuẩn bị máy" tính sẵn cho máy bạn.`],
+ [`Task 2 quá lâu với Qwen3-8B`,`Một lượt B prefill lại 3k token: 32–44 s trên MacBook Air 16 GB. Script báo trước sau lượt đầu. Chạy <code>--turns 10 --variants A:0 B:0 B:256</code> và ghi rõ trong REPORT; cơ chế không đổi.`],
+ [`Sweep báo "hàng chờ đang dài ra"`,`Ở mức đó server xong chậm hơn tốc độ request đến: với 20 request, p95 còn chưa kịp phản ánh. Mức đó không được tính là knee. Đó chính là thông tin bạn cần, không phải lỗi.`],
+ [`p95 răng cưa, mức sau thấp hơn mức trước`,`20 request là ít. Starter dùng cùng một chuỗi đến cho mọi mức để giảm nhiễu; máy không quạt nóng dần cũng làm lệch. Lặp lại mức đáng ngờ, hoặc tăng <code>--n 40</code> nếu còn giờ, và ghi trong "Giới hạn".`],
+ [`Task 3 báo thiếu ngưỡng gate`,`Đúng như thiết kế: điền ba ngưỡng và một câu "why" vào <code>submission/gate.json</code> trước. verify.py so thời điểm sửa file với lúc đo.`],
+ [`KLD báo lỗi hoặc không đọc được ${SC}`,`Base logits phải tính với cùng <code>-c</code> (512) và cùng file văn bản. Dùng đúng file GV phát và <code>--chunks 8</code> (hoặc số chunk GV ghi kèm). Model khác vocab (không phải Qwen3) không dùng chung base logits được.`],
+ [`Model trả lời có &lt;think&gt; dài`,`Qwen3 mặc định có thể "nghĩ". Prompt của starter thêm khối think rỗng để tắt (<code>servekit/prompts.py</code>, NO_THINK). Tự viết prompt thì giữ khối đó, nếu không token output và TTFT sẽ không so được.`],
+ [`Dùng Ollama, MLX hay vLLM được không?`,`Được. Ghi kết quả vào <code>results/*.json</code> theo các trường README liệt kê. Ollama và MLX không trả <code>cache_n</code>: nói trong REPORT bạn biết cache có dùng hay không bằng cách nào.`],
+ [`Windows`,`Dùng bản build sẵn của llama.cpp (Vulkan hoặc CPU), đặt <code>LLAMA_BIN_DIR</code>. Lệnh Python giống hệt; <code>pkill</code> thay bằng <code>taskkill /IM llama-server.exe /F</code>.`],
+ [`Xong sớm thì làm gì?`,`<code>-np 8</code> · <code>--prefix unique</code> (knee rơi xuống đâu khi không có cache?) · <code>--burstiness 0.5</code> · KV q8_0 trong sweep · cửa 2 needle ở 16k/32k · $/1M token tại knee. Không chấm.`]],[0,3]);
+
+/* ================= concept A: two clocks ================= */
+(function(){
+  const M={};REF.quant.rows.forEach(r=>M[r.model.replace("Qwen3-","")]={pp:r.pp,tg:r.tg});
+  const p8=REF.probe8b;M["8B-Q4_K_M (probe)"]={pp:p8.llama_bench.pp512_tok_s[0],tg:p8.sweep_request_warm.tg_tok_s};
+  const keys=Object.keys(M);let m=keys[0];
+  chipset("#ckModel",keys.map(k=>[k,k]),m,k=>{m=k;draw()});
+  ["#ckP","#ckC","#ckO"].forEach(s=>$(s).oninput=draw);
+  function draw(){const P=+$("#ckP").value,c=+$("#ckC").value/100,O=+$("#ckO").value,{pp,tg}=M[m];
+    $("#ckPo").textContent=vn(P);$("#ckCo").textContent=Math.round(c*100)+" %";$("#ckOo").textContent=vn(O);
+    const pre=P*(1-c)/pp,dec=O/tg,tot=pre+dec+.001;
+    $("#ckTl").innerHTML=`<span class="pf" style="flex:0 0 ${pre/tot*100}%">${pre/tot>.12?"prefill "+vn(pre,pre<1?2:1)+" s":""}</span><span class="dc" style="flex:0 0 ${dec/tot*100}%">${dec/tot>.12?"decode "+vn(dec,1)+" s":""}</span>`;
+    $("#ckTtft").textContent="chữ đầu "+vn(pre,2)+" s";$("#ckEnd").textContent="xong "+vn(tot,1)+" s";
+    $("#ckStats").innerHTML=`<div class="stat"><b>${vn(pp)}</b><span>token/s prefill</span></div><div class="stat"><b>${vn(tg,1)}</b><span>token/s decode</span></div><div class="stat"><b>${vn(1000/tg)} ms</b><span>ITL</span></div>`;
+    const q4=M["0.6B-Q4_K_M"],bf=M["0.6B-BF16"];
+    $("#ckNote").innerHTML=`Đổi BF16 → Q4_K_M: decode ${vn(bf.tg,0)} → ${vn(q4.tg,0)} token/s, prefill gần như đứng yên (${vn(bf.pp)} vs ${vn(q4.pp)}). Kéo "trong cache" lên 98 %: chữ đầu gần như biến mất, như layout A ở task 2. Với 8B trên laptop, prefill 3k token mất ~${vn(3032/M["8B-Q4_K_M (probe)"].pp)} s: cache quan trọng hơn quant cho chữ đầu.`}
+  draw();
+})();
+
+/* ================= concept B: decode ceiling ================= */
+(function(){
+  const DEV=[["m4","Apple M4",120],["m4p","M4 Pro",273],["m4m","M4 Max",546],["4060","RTX 4060 Laptop",256],["t4","T4",320],["a10","A10",600],["4090","RTX 4090",1008],["h100","H100 SXM",3350]];
+  const q=Object.fromEntries(REF.quant.rows.map(r=>[r.model,r]));
+  const MOD=[["0.6B Q4_K_M",0.397,q["Qwen3-0.6B-Q4_K_M"]?.tg],["0.6B Q8_0",0.639,q["Qwen3-0.6B-Q8_0"]?.tg],["0.6B BF16",1.198,q["Qwen3-0.6B-BF16"]?.tg],["8B Q4_K_M",5.028,REF.probe8b.sweep_request_warm.tg_tok_s],["8B Q8_0",8.710,null]];
+  let d="m4";chipset("#ceDev",DEV.map(x=>[x[0],x[1]]),d,k=>{d=k;draw()});
+  function draw(){const [,name,bw]=DEV.find(x=>x[0]===d),mx=Math.max(...MOD.map(m=>bw/m[1]));
+    $("#ceBars").innerHTML=MOD.map(([n,gb,got])=>{const cap=bw/gb,meas=d==="m4"&&got;return `<div class="br"><span>${n} <span class="muted tiny">${vn(gb,2)} GB</span></span><div class="track"><i class="cap" style="width:${cap/mx*100}%"></i>${meas?`<i class="got" style="width:${got/mx*100}%"></i>`:""}</div><span><b>≤ ${vn(cap)}</b> t/s${meas?`<br><span class="small">đo ${vn(got)} · ${vn(got/cap*100)} %</span>`:""}</span></div>`}).join("");
+    const e8=bw/5.028;$("#ceBig").innerHTML=`${vn(bw)}<small>GB/s · ${name}</small>`;
+    $("#ceNote").innerHTML=d==="m4"?`Trên M4, số đo đạt 50–70 % trần: phần còn lại là KV, tính toán và overhead. 8B Q4_K_M: trần ~${vn(e8)} t/s, đo ${vn(REF.probe8b.sweep_request_warm.tg_tok_s,1)} t/s, nghĩa là ~${vn(1000/REF.probe8b.sweep_request_warm.tg_tok_s)} ms mỗi token cho một người.`
+      :`Cùng model, ${name} có trần ${vn(bw/120,1)} lần M4 vì băng thông gấp ${vn(bw/120,1)} lần. 8B Q4_K_M: trần ~${vn(e8)} t/s. Batch nhiều người dùng chung một lần đọc weights, nên throughput cả máy có thể vượt trần một người.`}
+  draw();
+})();
+
+/* ================= concept C: slots ================= */
+(function(){
+  const D=REF.slots;let eng="llama",stp="b1";
+  chipset("#slEngine",[["llama","llama.cpp -np 4"],["vllm","vLLM / SGLang"]],eng,k=>{eng=k;draw()});
+  chipset("#slStep",[["s0","1 request"],["b1","4 request cùng lúc"],["b2","4 request đó lần nữa"]],stp,k=>{stp=k;draw()});
+  function draw(){
+    let rows;
+    if(eng==="llama"){
+      if(stp==="s0")rows=[["hit",0,"cold","prefill 3k"],[null,0,"idle","trống"],[null,0,"idle","trống"],[null,0,"idle","trống"]];
+      else if(stp==="b1")rows=D.burst1.map(r=>[r.cache_n>1000?"hit":"cold",r.cache_n,r.cache_n>1000?"hit":"cold",r.cache_n>1000?`dùng lại ${vn(r.cache_n)}`:`tính lại ${vn(r.prompt_n)}`]);
+      else rows=D.burst2.map(r=>["hit",r.cache_n,"hit",`dùng lại ${vn(r.cache_n)}`]);
+    }else{
+      if(stp==="s0")rows=[["hit",0,"cold","prefill 3k, ghi block vào cache chung"],[null,0,"idle","—"],[null,0,"idle","—"],[null,0,"idle","—"]];
+      else rows=[0,1,2,3].map(()=>["hit",2944,"hit","46 block × 64 dùng chung"]);
+    }
+    $("#slSlots").innerHTML=rows.map(([c,n,tag,lab],i)=>`<div class="slot"><b>slot ${i}</b><div class="ctx"><i class="${c==="hit"&&tag!=="cold"?"":c?"cold":"none"}" style="width:${c?((n||3032)/4096*100):0}%"></i></div><span class="tag ${tag}">${lab}</span></div>`).join("");
+    $("#slCap").innerHTML=eng==="llama"?`Mỗi thanh = context của một slot (16.384 ÷ 4 = 4.096 token). ${stp==="b1"?"Chỉ slot đang giữ prefix dùng lại được; ba slot kia tính lại cả 3k token, cùng lúc, nên chậm hơn cả lúc chạy một mình.":stp==="b2"?"Mỗi slot giờ đã giữ prompt của chính nó: cả bốn đều dùng lại.":"Request đầu đi vào một slot; ba slot còn lại trống."}`
+      :`vLLM/SGLang: KV nằm trong một pool chung chia theo block (vLLM v0.34: 64 token). Block có cùng hash chuỗi là dùng lại được cho mọi request. Đây là mô tả cơ chế, không phải số đo.`;
+  }
+  $("#slTable").innerHTML=`<tr><th style="text-align:left">lượt</th><th style="text-align:right">TTFT</th><th style="text-align:right">cache_n</th></tr>`+
+    [["1 request",[D.first]],["4 cùng lúc",D.burst1],["4 lần nữa",D.burst2]].map(([n,a])=>a.map((r,i)=>`<tr><td>${i?"":n}</td><td style="text-align:right"><b>${vn(r.ttft_s,2)} s</b></td><td style="text-align:right">${vn(r.cache_n)}</td></tr>`).join("")).join("");
+  $$("#slTable td,#slTable th").forEach(c=>{c.style.padding=".22em .5em";c.style.borderBottom="1px solid var(--line)"});
+  draw();
+})();
+
+/* ================= search ================= */
+const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").toLowerCase();
+const plain=b=>{const c=b.cloneNode(true);c.querySelectorAll("style,script,svg").forEach(x=>x.remove());return c.textContent.replace(/\s+/g," ")};
+const IDX=boards.map((b,i)=>{const raw=plain(b);return{i,t:b.dataset.title,g:b.dataset.group,c:b.dataset.sec,raw,x:norm(b.dataset.title+" "+raw)}});
+function openSearch(){$("#search").classList.add("on");$("#q").value="";runQ();$("#q").focus()}
+function closeSearch(){$("#search").classList.remove("on");$("#q").blur()}
+let qsel=0;
+function runQ(){const q=norm($("#q").value.trim()),ul=$("#qres");ul.innerHTML="";const words=q.split(/\s+/).filter(Boolean);
+  const res=IDX.map(d=>{let sc=0;for(const w of words){if(norm(d.t).includes(w))sc+=5;const k=d.x.split(w).length-1;if(!k)return null;sc+=Math.min(k,5)}return{d,sc}}).filter(Boolean).sort((a,b)=>b.sc-a.sc).slice(0,9);
+  res.forEach(({d},j)=>{let snip="";if(words.length){const k=d.x.indexOf(words[0]);const raw=d.raw;snip=k>=0?"…"+raw.substr(Math.max(0,k-30),90)+"…":""}
+    const li=h(`<li><i style="background:var(--${d.c})"></i><b>${d.g} · ${d.t}</b><span></span></li>`);$("span",li).textContent=snip||" ";li.onclick=()=>{closeSearch();show(d.i)};ul.appendChild(li)});
+  qsel=0;$$("li",ul).forEach((l,j)=>l.classList.toggle("sel",j===0))}
+$("#q").addEventListener("input",runQ);
+$("#q").addEventListener("keydown",e=>{const ls=$$("#qres li");if(e.key==="Escape")closeSearch();else if(e.key==="ArrowDown"){e.preventDefault();qsel=Math.min(ls.length-1,qsel+1)}else if(e.key==="ArrowUp"){e.preventDefault();qsel=Math.max(0,qsel-1)}else if(e.key==="Enter"&&ls[qsel]){ls[qsel].click()}ls.forEach((l,j)=>l.classList.toggle("sel",j===qsel))});
+$("#search").addEventListener("click",e=>{if(e.target.id==="search")closeSearch()});
+$("#openSearch").onclick=openSearch;
+
+/* ================= start ================= */
+const startId=location.hash.slice(1);const si=boards.findIndex(b=>b.id===startId);
+show(si>=0?si:0,false);
+window.addEventListener("hashchange",()=>{const i=boards.findIndex(b=>b.id===location.hash.slice(1));if(i>=0&&i!==cur)show(i,false)});
+window.__n22guide={boards:boards.length,show};
+})();
+</script>
+</body>
+</html>

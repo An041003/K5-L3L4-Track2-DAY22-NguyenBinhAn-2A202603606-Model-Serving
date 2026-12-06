@@ -1,0 +1,8 @@
+{
+ "what": "llama-server b12977, Qwen3-0.6B-Q4_K_M, -np 4 -c 16384, không -kvu. Một request (prompt 3k token) rồi 4 request khác nhau cùng lúc (cùng khối 3k đầu), rồi lại đúng 4 request đó cùng lúc. Đo một lần trên MacBook Air M4 (máy đã nóng).",
+ "first": {"ttft_s": 4.30, "prompt_n": 3027, "cache_n": 0},
+ "burst1": [{"ttft_s": 5.54, "prompt_n": 3032, "cache_n": 0}, {"ttft_s": 0.11, "prompt_n": 50, "cache_n": 2990},
+            {"ttft_s": 8.66, "prompt_n": 3032, "cache_n": 0}, {"ttft_s": 12.96, "prompt_n": 3039, "cache_n": 0}],
+ "burst2": [{"ttft_s": 1.28, "prompt_n": 1, "cache_n": 3031}, {"ttft_s": 1.28, "prompt_n": 1, "cache_n": 3039},
+            {"ttft_s": 1.29, "prompt_n": 1, "cache_n": 3031}, {"ttft_s": 1.29, "prompt_n": 1, "cache_n": 3038}]
+}

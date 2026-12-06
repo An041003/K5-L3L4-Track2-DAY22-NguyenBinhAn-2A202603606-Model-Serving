@@ -1,0 +1,1009 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>N22 Lab Copilot · Serving</title>
+<meta name="description" content="Hướng dẫn tương tác cho LAB 22: chọn engine, quant và số slot cho Trợ lý Vận hành bằng số đo trên chính laptop của bạn.">
+<style>
+/* N22 · Lab copilot. One 16:9 board at a time; every size is a multiple of --u (1% of board width). */
+:root{
+  --bg:#efede7; --board:#fdfcf9; --ink:#16171b; --ink2:#41454d; --ink3:#5d626b; --line:#dad6cc; --tint:#ebe8df; --tint2:#e1ddd2;
+  --grid:rgba(22,23,27,.05);
+  --s0:#0f6e78; --s0t:#d9eeee;   /* bắt đầu */
+  --s1:#b45309; --s1t:#fbe9d3;   /* ý tưởng */
+  --s2:#c2410c; --s2t:#fbe3d8;   /* dữ liệu */
+  --s3:#6d3fd1; --s3t:#ebe3fb;   /* nhãn */
+  --s4:#1f57c8; --s4t:#e0e8fb;   /* train */
+  --s5:#16794a; --s5t:#daf0e3;   /* đo */
+  --s6:#b8236d; --s6t:#f9e0ec;   /* app */
+  --s7:#3c5466; --s7t:#e2e8ee;   /* starter */
+  --s8:#8a6400; --s8t:#f5ebcf;   /* nộp */
+  --bad:#b4232f; --badt:#f8dfe0; --ok:#16794a; --okt:#daf0e3; --warn:#975a00; --warnt:#f8ecd2;
+  --code:#ece9e1; --term:#1a1c21; --termink:#e6e4de; --termdim:#8d93a0;
+  --shadow:0 1px 2px rgba(22,23,27,.06),0 10px 30px rgba(22,23,27,.08);
+  --f-display:"Avenir Next","Segoe UI Variable Display","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Segoe UI Variable Text","Segoe UI",-apple-system,"Helvetica Neue",Roboto,Arial,sans-serif;
+  --f-mono:ui-monospace,"SF Mono","Cascadia Code",Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0c0e12; --board:#14171d; --ink:#eceef2; --ink2:#b8bdc7; --ink3:#969cab; --line:#2b3039; --tint:#1b1f27; --tint2:#242a34;
+  --grid:rgba(236,238,242,.04);
+  --s0:#4cc3cc; --s0t:#122a2d; --s1:#f4a84a; --s1t:#33220c; --s2:#ff8a5b; --s2t:#36190d; --s3:#b49bff; --s3t:#241a3d;
+  --s4:#8aa9ff; --s4t:#16203d; --s5:#5fd38e; --s5t:#12301f; --s6:#ff7fb8; --s6t:#3a1427; --s7:#9fb5c6; --s7t:#1c252d;
+  --s8:#f0c050; --s8t:#33270c;
+  --bad:#ff7b85; --badt:#3b1a1e; --ok:#5fd38e; --okt:#12301f; --warn:#f2b84b; --warnt:#35270d;
+  --code:#1f232b; --term:#090a0d; --termink:#dfe2e8; --termdim:#7d8494;
+  --shadow:0 1px 2px rgba(0,0,0,.35),0 12px 32px rgba(0,0,0,.4);
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c0e12; --board:#14171d; --ink:#eceef2; --ink2:#b8bdc7; --ink3:#969cab; --line:#2b3039; --tint:#1b1f27; --tint2:#242a34;
+  --grid:rgba(236,238,242,.04);
+  --s0:#4cc3cc; --s0t:#122a2d; --s1:#f4a84a; --s1t:#33220c; --s2:#ff8a5b; --s2t:#36190d; --s3:#b49bff; --s3t:#241a3d;
+  --s4:#8aa9ff; --s4t:#16203d; --s5:#5fd38e; --s5t:#12301f; --s6:#ff7fb8; --s6t:#3a1427; --s7:#9fb5c6; --s7t:#1c252d;
+  --s8:#f0c050; --s8t:#33270c;
+  --bad:#ff7b85; --badt:#3b1a1e; --ok:#5fd38e; --okt:#12301f; --warn:#f2b84b; --warnt:#35270d;
+  --code:#1f232b; --term:#090a0d; --termink:#dfe2e8; --termdim:#7d8494;
+  --shadow:0 1px 2px rgba(0,0,0,.35),0 12px 32px rgba(0,0,0,.4);
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--c,var(--s0))}
+:focus-visible{outline:2px solid var(--c,var(--s0));outline-offset:2px}
+code,kbd,.mono{font-family:var(--f-mono)}
+code,kbd,pre,.mono,.term,.tk,.pill,.board,svg text{font-variant-ligatures:none!important;font-feature-settings:"liga" 0,"calt" 0!important}
+code{font-size:.92em;background:var(--code);padding:.05em .35em;border-radius:.3em}
+kbd{font-size:.88em;border:1px solid var(--line);border-bottom-width:2px;border-radius:.3em;padding:0 .35em;background:var(--board)}
+
+/* ---------- shell ---------- */
+.app{display:grid;grid-template-columns:auto 1fr;height:100vh;height:100dvh}
+.rail{width:236px;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.brand{padding:16px 18px 10px;display:grid;grid-template-columns:auto 1fr;gap:3px 12px;align-items:center}
+.brand svg{grid-row:span 2;width:40px;height:40px}
+.brand b{display:block;font:700 11px/1 var(--f-mono);letter-spacing:.14em;color:var(--s0);text-transform:uppercase}
+.brand span{display:block;font:700 17px/1.15 var(--f-display)}
+.searchbtn{margin:4px 14px 8px;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--board);border-radius:9px;padding:7px 10px;color:var(--ink3);cursor:pointer;font-size:13.5px;text-align:left}
+.searchbtn kbd{margin-left:auto}
+nav.toc{overflow:auto;padding:2px 10px 12px;flex:1}
+.toc h6{margin:12px 9px 3px;font:700 10.5px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink3)}
+.toc a{display:flex;gap:9px;align-items:center;padding:6px 9px;border-radius:8px;color:var(--ink2);text-decoration:none;font-size:14px;line-height:1.3}
+.toc a:hover{background:var(--tint)}
+.toc a.on{background:var(--tint2);color:var(--ink);font-weight:600}
+.toc a i{width:10px;height:10px;border-radius:3px;flex:none}
+.toc a.seen i{box-shadow:0 0 0 2px var(--board),0 0 0 3.5px currentColor}
+.railfoot{padding:10px 16px 14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12.5px;color:var(--ink3)}
+.railfoot button{border:1px solid var(--line);background:var(--board);border-radius:7px;padding:4px 10px;cursor:pointer;font-size:12.5px}
+
+.view{display:flex;flex-direction:column;min-width:0;min-height:0}
+.topbar{display:flex;align-items:center;gap:14px;padding:10px 22px}
+.crumb{font:600 12px/1.6 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46%}
+.prog{flex:1;height:4px;background:var(--line);border-radius:4px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--cur,var(--s0));width:0;transition:width .3s}
+.pager{display:flex;gap:6px;align-items:center}
+.pager button,.menu{border:1px solid var(--line);background:var(--board);border-radius:8px;width:34px;height:30px;cursor:pointer;font-size:15px}
+.pager span{font:12px var(--f-mono);color:var(--ink2);min-width:4.2em;text-align:center}
+.menu{display:none}
+.stagewrap{flex:1;display:grid;place-items:center;min-height:0;padding:2px 22px 18px}
+.stage{width:min(100%, calc((100vh - 76px) * 16 / 9));width:min(100%, calc((100dvh - 76px) * 16 / 9));aspect-ratio:16/9;container-type:inline-size;position:relative}
+
+/* ---------- board ---------- */
+.board{--u:1cqw;position:absolute;inset:0;display:none;flex-direction:column;background:var(--board);border:1px solid var(--line);border-radius:calc(var(--u)*1.2);box-shadow:var(--shadow);padding:calc(var(--u)*2.6) calc(var(--u)*3.2) calc(var(--u)*2.2);overflow:hidden;font-size:calc(var(--u)*1.32);line-height:1.45;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:calc(var(--u)*2.5) calc(var(--u)*2.5);background-position:-1px -1px}
+.board.on{display:flex;animation:enter .32s ease}
+@keyframes enter{from{opacity:0;transform:translateY(calc(var(--u)*.6))}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.board.on{animation:none}*{transition:none!important;animation:none!important}}
+.board::before{content:"";position:absolute;left:0;top:0;bottom:0;width:calc(var(--u)*.45);background:var(--c)}
+.head{display:flex;align-items:flex-end;gap:calc(var(--u)*2);margin-bottom:calc(var(--u)*1.4)}
+.head .kick{font:700 calc(var(--u)*1.0)/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--c);margin-bottom:calc(var(--u)*.7);display:flex;gap:.8em;align-items:center}
+.head .kick b{display:inline-grid;place-items:center;min-width:2.2em;height:2.2em;border-radius:.5em;background:var(--c);color:var(--board);letter-spacing:0}
+.head h2{margin:0;font:700 calc(var(--u)*2.65)/1.12 var(--f-display);letter-spacing:-.01em;max-width:30em}
+.head .lede{margin:calc(var(--u)*.6) 0 0;color:var(--ink2);font-size:calc(var(--u)*1.42);max-width:58em}
+.head .grow{flex:1}
+.body{flex:1;min-height:0;display:grid;gap:calc(var(--u)*1.8)}
+.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}.c12{grid-template-columns:1fr 1.25fr}.c21{grid-template-columns:1.25fr 1fr}.c13{grid-template-columns:1fr 1.7fr}.c31{grid-template-columns:1.7fr 1fr}
+.col{display:flex;flex-direction:column;gap:calc(var(--u)*1.1);min-height:0;min-width:0}
+.foot{margin-top:calc(var(--u)*1.0);font-size:calc(var(--u)*1.02);color:var(--ink3);display:flex;gap:1.4em;align-items:center}
+.foot .next{margin-left:auto;border:0;background:var(--c);color:var(--board);border-radius:.5em;padding:.45em 1em;font-weight:700;cursor:pointer;font-size:calc(var(--u)*1.1)}
+
+/* ---------- parts ---------- */
+.card{background:var(--board);border:1px solid var(--line);border-radius:calc(var(--u)*.8);padding:calc(var(--u)*1.1) calc(var(--u)*1.3);min-width:0}
+.card.tint{background:var(--ct,var(--tint));border-color:transparent}
+.card h3{margin:0 0 .35em;font:700 calc(var(--u)*1.5)/1.2 var(--f-display)}
+.card h4{margin:0 0 .3em;font:700 calc(var(--u)*1.22)/1.25 var(--f-display)}
+.card p{margin:.2em 0}
+.lbl{font:700 calc(var(--u)*.92)/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--c);margin-bottom:.6em;display:block}
+.muted{color:var(--ink3)}
+.small{font-size:.86em}
+.tiny{font-size:.76em}
+ul.t{margin:.2em 0;padding-left:1.15em}ul.t li{margin:.18em 0}
+ul.t li::marker{color:var(--c)}
+.chips{display:flex;flex-wrap:wrap;gap:calc(var(--u)*.5)}
+.chip{border:1px solid var(--line);background:var(--board);border-radius:999px;padding:.28em .85em;font-size:calc(var(--u)*1.1);cursor:pointer;color:var(--ink2);transition:background .15s,border-color .15s,color .15s;line-height:1.3}
+.chip:hover{border-color:var(--c)}
+.chip.on{background:var(--c);border-color:var(--c);color:var(--board);font-weight:600}
+span.chip{cursor:default}
+.pill{display:inline-block;border-radius:999px;padding:.08em .6em;font:600 .82em/1.45 var(--f-mono);background:var(--ct,var(--tint));color:var(--c)}
+.btn{border:1px solid var(--c);background:var(--c);color:var(--board);border-radius:.55em;padding:.4em 1em;font-weight:700;cursor:pointer;font-size:calc(var(--u)*1.1)}
+.btn.ghost{background:transparent;color:var(--c)}
+.btn:disabled{opacity:.45;cursor:default}
+.callout{border-left:calc(var(--u)*.35) solid var(--c);background:var(--ct,var(--tint));border-radius:0 calc(var(--u)*.6) calc(var(--u)*.6) 0;padding:calc(var(--u)*.8) calc(var(--u)*1.1)}
+.callout.bad{--c:var(--bad);--ct:var(--badt)}.callout.ok{--c:var(--ok);--ct:var(--okt)}.callout.warn{--c:var(--warn);--ct:var(--warnt)}
+.callout b.k{font:700 calc(var(--u)*.9)/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--c);display:block;margin-bottom:.4em}
+.big{font:800 calc(var(--u)*3.4)/1 var(--f-display);color:var(--c);letter-spacing:-.02em}
+.big small{font-size:.4em;font-weight:600;color:var(--ink3);margin-left:.3em;letter-spacing:0}
+.term{background:var(--term);color:var(--termink);border-radius:calc(var(--u)*.7);padding:calc(var(--u)*.9) calc(var(--u)*5) calc(var(--u)*.9) calc(var(--u)*1.2);font:calc(var(--u)*1.06)/1.55 var(--f-mono);position:relative;white-space:pre-wrap;word-break:break-word;margin:0}
+.term .d{color:var(--termdim)}.term .g{color:#7ee0a1}.term .r{color:#ff8f8f}.term .y{color:#f5c76b}.term .b{color:#8fb6ff}
+.copy{position:absolute;top:calc(var(--u)*.5);right:calc(var(--u)*.5);border:1px solid #3a3f4a;background:#262a33;color:#d7dae2;border-radius:.4em;font:600 calc(var(--u)*.85)/1 var(--f-body);padding:.35em .6em;cursor:pointer}
+.copy.done{background:#1f5b3a;border-color:#2f7a50}
+pre.code{background:var(--code);border-radius:calc(var(--u)*.7);padding:calc(var(--u)*.8) calc(var(--u)*1.1);font:calc(var(--u)*1.0)/1.5 var(--f-mono);margin:0;overflow:auto;white-space:pre}
+pre.code .k{color:var(--s3)}pre.code .s{color:var(--s5)}pre.code .c{color:var(--ink3)}pre.code .n{color:var(--s2)}
+.field{display:flex;flex-direction:column;gap:.25em;font-size:calc(var(--u)*1.0);color:var(--ink3)}
+.field input[type=text]{border:1px solid var(--line);background:var(--board);border-radius:.45em;padding:.35em .6em;font-size:calc(var(--u)*1.2);color:var(--ink)}
+.range{display:grid;grid-template-columns:auto 1fr auto;gap:.8em;align-items:center;font-size:calc(var(--u)*1.1)}
+.range input{accent-color:var(--c);width:100%}
+.range output{font:700 calc(var(--u)*1.15) var(--f-mono);min-width:3.2em;text-align:right;color:var(--c)}
+.stat{display:flex;flex-direction:column;gap:.1em}
+.stat b{font:800 calc(var(--u)*2.2)/1 var(--f-display);color:var(--c)}
+.stat span{font-size:calc(var(--u)*.95);color:var(--ink3)}
+.stats{display:flex;gap:calc(var(--u)*2.2);flex-wrap:wrap}
+svg text{font-family:var(--f-body)}
+.fig{width:100%;height:100%;display:block}
+.toy{font:italic calc(var(--u)*.95)/1.3 var(--f-body);color:var(--ink3)}
+.acc details{border-bottom:1px solid var(--line);padding:.45em 0}
+.acc summary{cursor:pointer;font-weight:600;list-style:none;display:flex;gap:.6em;align-items:baseline}
+.acc summary::before{content:"+";font:700 1em var(--f-mono);color:var(--c);width:1em}
+.acc details[open] summary::before{content:"–"}
+.acc details>div{padding:.35em 0 .2em 1.6em;color:var(--ink2)}
+.check{display:flex;gap:.6em;align-items:flex-start;cursor:pointer;padding:.22em 0}
+.check input{accent-color:var(--c);width:1.05em;height:1.05em;margin-top:.22em;flex:none}
+
+/* ---------- search ---------- */
+.search{position:fixed;inset:0;background:rgba(10,12,16,.45);display:none;align-items:flex-start;justify-content:center;padding-top:10vh;z-index:50}
+.search.on{display:flex}
+.search .box{width:min(680px,92vw);background:var(--board);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.search input{width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;padding:16px 18px;font-size:17px;outline:none}
+.search ul{list-style:none;margin:0;padding:6px;max-height:56vh;overflow:auto}
+.search li{padding:9px 12px;border-radius:9px;cursor:pointer;display:grid;grid-template-columns:auto 1fr;gap:2px 10px}
+.search li i{grid-row:span 2;width:10px;height:10px;border-radius:3px;margin-top:6px}
+.search li b{font-weight:600}.search li span{color:var(--ink3);font-size:13.5px}
+.search li.sel,.search li:hover{background:var(--tint)}
+.search .hint{padding:8px 16px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink3)}
+
+/* ---------- narrow screens: boards become a scrolling page ---------- */
+@media (max-width: 860px), (max-height: 430px){
+  .app{grid-template-columns:1fr}
+  .rail{position:fixed;z-index:40;inset:0 auto 0 0;background:var(--bg);transform:translateX(-100%);transition:transform .25s;width:min(300px,85vw)}
+  .rail.open{transform:none;box-shadow:var(--shadow)}
+  .menu{display:block}
+  .topbar{padding:8px 12px}
+  .crumb{max-width:40%}
+  .stagewrap{display:block;overflow:auto;padding:0 12px 18px}
+  .stage{width:100%;aspect-ratio:auto;container-type:normal}
+  .board{--u:9.6px;position:relative;inset:auto;font-size:15px}
+  .body,.c2,.c3,.c12,.c21,.c13,.c31{grid-template-columns:1fr}
+  .head{flex-direction:column;align-items:flex-start}
+  .head h2{font-size:24px}
+  .board .ctl,#train .ctl,#logic .ctl{grid-template-columns:1fr!important}
+  .range input{min-width:140px}
+  .board pre{max-width:100%}
+}
+
+/* ---------- N22 boards on narrow screens ---------- */
+@media (max-width: 860px), (max-height: 430px){
+  .board .body[style],.board .split{grid-template-columns:1fr!important}
+  .board .wide4{grid-template-columns:repeat(2,1fr)!important}
+  .board .flowx > *:not(:last-child)::after{display:none}
+  .board svg.fig{height:auto;max-height:320px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="rail" id="rail">
+  <div class="brand">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="var(--s4)"/><path d="M8 30 C 16 30, 20 26, 23 17 S 29 9, 33 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M8 22.5h25" stroke="#f0c050" stroke-width="2" stroke-dasharray="3 2.4"/><circle cx="21.6" cy="22.4" r="3" fill="#f0c050"/></svg>
+    <b>LAB 22 · Serving</b><span>Engine + quant bằng số đo</span>
+  </div>
+  <button class="searchbtn" id="openSearch" type="button">⌕ Tìm lệnh, câu hỏi… <kbd>/</kbd></button>
+  <nav class="toc" id="toc"></nav>
+  <div class="railfoot"><button id="theme" type="button">☾ Tối</button><span><kbd>←</kbd> <kbd>→</kbd> chuyển · <kbd>/</kbd> tìm</span></div>
+</aside>
+<section class="view">
+  <div class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Mục lục">☰</button>
+    <span class="crumb" id="crumb"></span>
+    <div class="prog"><i id="progbar"></i></div>
+    <div class="pager"><button id="prev" type="button" aria-label="Trước">←</button><span id="count"></span><button id="next" type="button" aria-label="Sau">→</button></div>
+  </div>
+  <div class="stagewrap"><div class="stage" id="stage">
+
+<!-- ======================= BẮT ĐẦU ======================= -->
+<section class="board cover" id="start" data-sec="s4" data-group="Bắt đầu" data-title="Mục tiêu của lab" style="--c:var(--s4);--ct:var(--s4t)">
+  <style>
+    .cover .hero{display:grid;grid-template-columns:1.12fr 1fr;gap:calc(var(--u)*2.6);flex:1;min-height:0}
+    .cover h1{font:800 calc(var(--u)*3.15)/1.08 var(--f-display);letter-spacing:-.02em;margin:calc(var(--u)*.5) 0 calc(var(--u)*1)}
+    .cover h1 em{font-style:normal;color:var(--s4)}
+    .cover .one{font-size:calc(var(--u)*1.38);line-height:1.45;color:var(--ink2);margin:0 0 calc(var(--u)*1.1)}
+    .cover .one b{color:var(--ink)}
+    .cover .q4{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*.8)}
+    .cover .q{position:relative;border-radius:calc(var(--u)*.8);padding:calc(var(--u)*1) calc(var(--u)*1.05) calc(var(--u)*.9);background:var(--qt);cursor:pointer;border:1px solid transparent;transition:transform .15s,border-color .15s;display:flex;flex-direction:column;gap:.3em}
+    .cover .q:hover,.cover .q:focus-visible{border-color:var(--qc);transform:translateY(calc(var(--u)*-.18))}
+    .cover .q b{display:flex;justify-content:space-between;font:700 calc(var(--u)*.88)/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--qc)}
+    .cover .q span{font:700 calc(var(--u)*1.42)/1.15 var(--f-display)}
+    .cover .q small{color:var(--ink2);font-size:calc(var(--u)*1.02);line-height:1.35}
+    .cover .q svg{height:calc(var(--u)*3.4);width:100%;margin-top:auto}
+    .cover .card.rec{border:2px solid var(--s4);border-radius:calc(var(--u)*1);padding:calc(var(--u)*1.2) calc(var(--u)*1.4);display:flex;flex-direction:column;gap:calc(var(--u)*.7);background:var(--board)}
+    .cover .rec .row{display:grid;grid-template-columns:calc(var(--u)*10.5) 1fr;gap:.8em;align-items:baseline;font-size:calc(var(--u)*1.2);border-bottom:1px dashed var(--line);padding-bottom:.35em}
+    .cover .rec .row:last-of-type{border-bottom:0}
+    .cover .rec .row i{font-style:normal;color:var(--ink3);font-size:.86em}
+    .cover .rec .row b{font-family:var(--f-display)}
+    .cover .rec .stamp{align-self:flex-start;font:800 calc(var(--u)*1.05)/1 var(--f-mono);letter-spacing:.12em;color:var(--ok);border:2px solid var(--ok);border-radius:.35em;padding:.35em .6em;transform:rotate(-2deg)}
+    .cover .meta{display:flex;flex-wrap:wrap;gap:calc(var(--u)*.5);margin-bottom:calc(var(--u)*1)}
+  </style>
+  <div class="hero">
+    <div style="display:flex;flex-direction:column;min-height:0">
+      <div class="lbl">LAB 22 · Track 2 · Model Serving &amp; Inference · nhóm 1–3 người</div>
+      <h1>Trên laptop của bạn, <em>engine + quant + số slot</em> nào phục vụ Trợ lý Vận hành tốt nhất dưới SLO?</h1>
+      <p class="one"><b>Đo bốn thứ trên chính máy bạn, rồi viết một khuyến nghị có số.</b> Không có đáp án đúng chung cho cả lớp: mỗi máy cho một knee khác nhau. Kết quả nào cũng được, miễn đo trung thực và người khác chạy lại ra gần như vậy.</p>
+      <div class="meta">
+        <span class="pill">11:00–12:45 · nộp tới 13:00</span><span class="pill">laptop, không cần GPU rời</span><span class="pill">llama.cpp mặc định · engine khác được</span><span class="pill">Python stdlib, không pip</span>
+      </div>
+      <div class="q4" id="coverQs">
+        <div class="q" tabindex="0" data-go="kv" style="--qc:var(--s3);--qt:var(--s3t)"><b><span>1 · KV</span><span>20′</span></b><span>Mỗi token tốn bao nhiêu byte?</span><small>Tính từ config.json, đối chiếu số llama-server cấp phát.</small>
+          <svg viewBox="0 0 120 34" aria-hidden="true"><g fill="var(--s3)">
+            <rect x="2" y="20" width="10" height="12" rx="2" opacity=".35"/><rect x="16" y="16" width="10" height="16" rx="2" opacity=".5"/><rect x="30" y="12" width="10" height="20" rx="2" opacity=".65"/><rect x="44" y="8" width="10" height="24" rx="2" opacity=".8"/><rect x="58" y="4" width="10" height="28" rx="2"/></g>
+            <text x="76" y="24" font-size="11" fill="var(--ink2)" font-family="ui-monospace,monospace">448 MiB</text></svg></div>
+        <div class="q" tabindex="0" data-go="prompt" style="--qc:var(--s2);--qt:var(--s2t)"><b><span>2 · Prompt</span><span>25′</span></b><span>Đặt giờ ở đầu thì mất gì?</span><small>Cùng token, khác thứ tự, đo TTFT 20 lượt.</small>
+          <svg viewBox="0 0 120 34" aria-hidden="true"><rect x="2" y="4" width="84" height="10" rx="2" fill="var(--ok)" opacity=".75"/><rect x="88" y="4" width="14" height="10" rx="2" fill="var(--s2)"/>
+            <rect x="2" y="20" width="12" height="10" rx="2" fill="var(--bad)"/><rect x="16" y="20" width="84" height="10" rx="2" fill="var(--s2)" opacity=".55"/></svg></div>
+        <div class="q" tabindex="0" data-go="quant" style="--qc:var(--s5);--qt:var(--s5t)"><b><span>3 · Quant</span><span>35′</span></b><span>Nhanh hơn bao nhiêu, mất gì?</span><small>Q4_K_M vs Q8_0: tốc độ, KLD, 30 task tiếng Việt, gate.</small>
+          <svg viewBox="0 0 120 34" aria-hidden="true"><path d="M4 30 L30 22 L58 12 L86 8 L114 6" fill="none" stroke="var(--s5)" stroke-width="2.4"/><g fill="var(--s5)"><circle cx="30" cy="22" r="3"/><circle cx="58" cy="12" r="3"/><circle cx="86" cy="8" r="3"/></g><path d="M8 17h106" stroke="var(--bad)" stroke-dasharray="3 3"/></svg></div>
+        <div class="q" tabindex="0" data-go="knee" style="--qc:var(--s1);--qt:var(--s1t)"><b><span>4 · Knee</span><span>25′</span></b><span>Bao nhiêu request/s thì vỡ SLO?</span><small>Tải open-loop, -np 1/2/4/8, p95 TTFT theo rate.</small>
+          <svg viewBox="0 0 120 34" aria-hidden="true"><path d="M4 30 C40 30, 62 28, 76 22 S 94 4, 104 2" fill="none" stroke="var(--s1)" stroke-width="2.4"/><path d="M4 16h112" stroke="var(--bad)" stroke-dasharray="3 3"/><circle cx="82" cy="16" r="4" fill="none" stroke="var(--ink)" stroke-width="1.6"/></svg></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:calc(var(--u)*1);min-height:0">
+      <span class="lbl" style="color:var(--ink3)">Thứ bạn nộp lúc 12:45 trông như thế này</span>
+      <div class="card rec">
+        <span class="stamp">QUA GATE</span>
+        <div class="row"><i>Engine</i><b>llama.cpp b12977 · llama-server</b></div>
+        <div class="row"><i>Bản quant</i><b>Qwen3-0.6B-Q8_0</b> <span class="muted small">(Q4_K_M nhanh hơn 37 % ở decode nhưng trượt gate)</span></div>
+        <div class="row"><i>Số slot</i><b id="recNp">-np 2</b></div>
+        <div class="row"><i>Knee dưới SLO</i><b id="recKnee">…</b></div>
+        <div class="row"><i>Prompt</i><b>phần cố định ở đầu</b> <span class="muted small">TTFT 70 ms thay vì 3.528 ms</span></div>
+        <div class="row"><i>Giới hạn</i><span class="small">model 0,6B, 30 task, một máy; số ở đây là minh hoạ</span></div>
+      </div>
+      <p class="toy">Mọi số trên thẻ là số GV đo thật trên MacBook Air M4 16 GB với Qwen3-0.6B (model nhỏ để thử nhanh). Đề bài dùng Qwen3-8B: số của bạn sẽ khác, và phải khác.</p>
+      <div class="callout"><b class="k">Một quy tắc</b>Số của bạn chỉ so với chính máy bạn, cùng điều kiện, trước và sau. Không so laptop của bạn với laptop của bạn bên cạnh.</div>
+    </div>
+  </div>
+  <div class="foot"><span><kbd>→</kbd> trang sau · <kbd>/</kbd> tìm lệnh · <kbd>D</kbd> nền tối</span><button class="next" data-go="setup" type="button">Chuẩn bị máy →</button></div>
+</section>
+
+<section class="board" id="setup" data-sec="s0" data-group="Bắt đầu" data-title="Chuẩn bị máy (tối hôm trước)" style="--c:var(--s0);--ct:var(--s0t)">
+  <style>
+    #setup .ram{display:flex;gap:calc(var(--u)*.5);flex-wrap:wrap}
+    #setup .mem{display:flex;height:calc(var(--u)*3.2);border-radius:calc(var(--u)*.6);overflow:hidden;border:2px solid var(--line);position:relative}
+    #setup .mem span{display:flex;align-items:center;justify-content:center;font:700 calc(var(--u)*.92)/1.1 var(--f-mono);color:#fff;white-space:nowrap;overflow:hidden;transition:width .35s;text-align:center}
+    #setup .mem .w{background:var(--s4)}#setup .mem .k{background:var(--s3)}#setup .mem .o{background:var(--ink3)}#setup .mem .f{background:transparent;color:var(--ink3)}
+    #setup .mem.over{border-color:var(--bad)}
+    #setup .tier{display:grid;grid-template-columns:auto 1fr;gap:.25em 1em;font-size:calc(var(--u)*1.18)}
+    #setup .tier i{font-style:normal;color:var(--ink3)}
+    #setup .npchips .chip{min-width:3.2em;text-align:center}
+  </style>
+  <div class="head"><div><div class="kick"><b>0</b>Trước buổi lab · không tính vào 105′</div><h2>Tải model tối hôm trước, chạy thử một lệnh, rồi ngủ</h2>
+    <p class="lede">Tải 5–14 GB trong giờ nghỉ là cách chắc chắn nhất để mất 30 phút đầu lab. Chọn RAM của máy để xem nên tải gì và -np 8 có vừa không.</p></div></div>
+  <div class="body c21">
+    <div class="col">
+      <span class="lbl">Máy của bạn có bao nhiêu RAM (hoặc VRAM)?</span>
+      <div class="chips ram" id="ramChips"></div>
+      <div class="card tint" style="display:flex;flex-direction:column;gap:calc(var(--u)*.7)">
+        <div class="tier" id="tierBox"></div>
+        <div style="display:flex;gap:1em;align-items:center;font-size:calc(var(--u)*1.05)"><span class="muted">Bộ nhớ khi chạy task 4 với</span><div class="chips npchips" id="memNp"></div></div>
+        <div class="mem" id="memBar"></div>
+        <div class="small muted" id="memNote"></div>
+      </div>
+      <div class="callout warn"><b class="k">Base logits cho cửa 1 (KLD)</b>GV tính sẵn từ bản BF16 (laptop 16 GB không chạy nổi) trên 8 chunk × 512 token của <code>kld_text.txt</code>. ~620 MB, do vocab 151.936 token quyết định, không do cỡ model.</div>
+    </div>
+    <div class="col">
+      <span class="lbl">Ba lệnh</span>
+<pre class="term"><span class="d"># 1 · llama.cpp (pin đã kiểm: b12977)</span>
+brew install llama.cpp          <span class="d"># macOS</span>
+<span class="d"># Linux/Windows: tải bản build sẵn ở github.com/ggml-org/llama.cpp/releases</span>
+<span class="d">#   rồi export LLAMA_BIN_DIR=&lt;thư mục có llama-server&gt;</span>
+
+<span class="d"># 2 · model (kiểm sha256, tiếp tục được nếu đứt mạng)</span>
+python tools/get_models.py <span id="getTier" class="y">--tier 16gb</span>
+
+<span class="d"># 3 · chạy thử: không cần model, không cần mạng</span>
+python -m pytest -q tests && python steps/1_kv.py</pre>
+      <div class="callout ok"><b class="k">Thấy dòng này là xong phần chuẩn bị</b><span class="mono small">Qwen3-8B.json  36  8  128  147456  576.0</span><br><span class="small">36 layer × 8 KV head × 128 × 2 (K và V) × 2 byte = 147.456 byte mỗi token.</span></div>
+      <p class="small muted" style="margin:0">Không có Python 3.11+? Mọi lệnh trong guide là <code>llama-server</code>/<code>llama-bench</code> chạy tay được; script chỉ giúp ghi số cho đều.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Model: <code>Qwen/Qwen3-8B-GGUF</code> (Apache-2.0) · 0.6B/1.7B: <code>unsloth/Qwen3-*-GGUF</code></span><button class="next" data-go="kv" type="button">Task 1 · KV →</button></div>
+</section>
+
+<!-- ======================= BỐN CÂU HỎI ======================= -->
+<section class="board" id="kv" data-sec="s3" data-group="Bốn câu hỏi" data-title="1 · KV calculator" style="--c:var(--s3);--ct:var(--s3t)">
+  <style>
+    #kv .grid{display:grid;grid-template-columns:repeat(var(--cols),1fr);grid-template-rows:repeat(var(--rows),1fr);gap:1px;height:calc(var(--u)*17)}
+    #kv .grid i{display:block;border-radius:1px;background:var(--s3);opacity:.85}
+    #kv .grid i.v{background:var(--s4)}
+    #kv .formula{font:600 calc(var(--u)*1.3)/1.5 var(--f-mono);display:flex;flex-wrap:wrap;gap:.3em .5em;align-items:baseline}
+    #kv .formula span{background:var(--tint);border-radius:.35em;padding:.05em .45em}
+    #kv .formula span b{color:var(--c)}
+    #kv .formula em{font-style:normal;color:var(--ink3)}
+    #kv .res{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*.8)}
+    #kv .cmp{display:grid;grid-template-columns:1fr auto auto;gap:.2em 1em;font-size:calc(var(--u)*1.1);align-items:baseline}
+    #kv .cmp b{font-family:var(--f-mono)}
+    #kv .ok{color:var(--ok);font-weight:700}
+    #kv .trap{display:none}
+    #kv.hybrid .trap{display:block}#kv.hybrid .normal{opacity:.25}
+  </style>
+  <div class="head"><div><div class="kick"><b>1</b>20′ · deck phần 03, 05</div><h2>Mỗi token của context tốn bao nhiêu byte bộ nhớ?</h2>
+    <p class="lede">Viết một hàm đọc <code>config.json</code> và trả về bytes/token. Rồi để llama-server tự nói nó cấp phát bao nhiêu ở cùng <code>-c</code>. Hai con số phải khớp; nếu lệch, giải thích vì sao.</p></div></div>
+  <div class="body c13">
+    <div class="col">
+      <span class="lbl">Lệnh (starter tuỳ chọn)</span>
+<pre class="term">python steps/1_kv.py --model models/Qwen3-8B-Q4_K_M.gguf \
+   --config data/configs/Qwen3-8B.json --cache-types f16 q8_0</pre>
+      <span class="lbl">Nhìn vào đâu</span>
+      <ul class="t small">
+        <li>Dòng <code>llama_kv_cache: size = … MiB (… cells, … layers)</code>. Ở b12977 nó chỉ hiện với <code>-v</code>; script đã bật.</li>
+        <li>Llama.cpp in dòng này <b>hai lần</b>: lần đầu 0,00 MiB là lượt thử "fit", lấy lần sau.</li>
+        <li>Đổi <code>-np</code>: tổng KV không đổi, chỉ chia ra cho các slot.</li>
+      </ul>
+      <div class="callout small"><b class="k">GV đã đo</b>Qwen3-0.6B, <code>-c 4096</code>: 448 / 238 / 126 MiB (f16 / q8_0 / q4_0), server báo đúng như vậy.</div>
+    </div>
+    <div class="col" id="kvBox">
+      <div style="display:flex;gap:1em;flex-wrap:wrap;align-items:center"><span class="lbl" style="margin:0">Config</span><div class="chips" id="kvModels"></div></div>
+      <div class="formula normal" id="kvFormula"></div>
+      <div class="body" style="grid-template-columns:1.2fr 1fr;gap:calc(var(--u)*1.4);min-height:0">
+        <div class="col normal">
+          <div class="range"><span>context</span><input type="range" id="kvCtx" min="9" max="15.32" step="0.01" value="12" aria-label="context"><output id="kvCtxO"></output></div>
+          <div style="display:flex;gap:.8em;align-items:center"><span class="small muted">kiểu KV</span><div class="chips" id="kvType"></div></div>
+          <div class="res" id="kvRes"></div>
+          <div class="cmp" id="kvCmp"></div>
+        </div>
+        <div class="col">
+          <span class="small muted normal" id="kvGridCap"></span>
+          <div class="grid normal" id="kvGrid"></div>
+          <div class="callout bad trap"><b class="k">Công thức này không dùng được</b><span id="kvTrapTxt"></span> <a href="#" data-go="start">Deck phần 03</a> có bốn cách các model 2026 cắt KV.</div>
+        </div>
+      </div>
+      <p class="toy" id="kvNote">Mỗi ô = một KV head trong một layer (hàng = layer); K tím, V xanh. 0.6B và 1.7B có KV/token bằng nhau; 4B và 8B cũng vậy.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Ghi vào REPORT: bytes/token của ≥ 3 config, công thức, và một lần đối chiếu với server.</span><button class="next" data-go="prompt" type="button">Task 2 · thứ tự prompt →</button></div>
+</section>
+
+<section class="board" id="prompt" data-sec="s2" data-group="Bốn câu hỏi" data-title="2 · Thứ tự prompt" style="--c:var(--s2);--ct:var(--s2t)">
+  <style>
+    #prompt .strip{display:flex;height:calc(var(--u)*2.6);border-radius:calc(var(--u)*.45);overflow:hidden;border:1px solid var(--line);font:700 calc(var(--u)*.88)/1 var(--f-mono)}
+    #prompt .strip span{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;color:#fff;transition:flex-basis .35s,background .3s}
+    #prompt .strip .hit{background:var(--ok)}#prompt .strip .miss{background:var(--s2)}#prompt .strip .chg{background:var(--bad)}#prompt .strip .gone{background:repeating-linear-gradient(45deg,var(--tint2) 0 6px,var(--tint) 6px 12px);color:var(--ink3)}
+    #prompt .sl{font-size:calc(var(--u)*1.0);color:var(--ink3);margin:.5em 0 .25em;display:flex;justify-content:space-between}
+    #prompt .verdict{display:grid;grid-template-columns:auto 1fr;gap:.15em 1em;align-items:baseline;font-size:calc(var(--u)*1.08);padding:calc(var(--u)*.7) calc(var(--u)*1)}
+    #prompt .guess{display:flex;gap:.5em;flex-wrap:wrap}
+    #prompt .measured{display:none}
+    #prompt.revealed .measured{display:block}
+    #prompt.revealed .gatebtn{display:none}
+    #prompt table{width:100%;border-collapse:collapse;font-size:calc(var(--u)*1.08)}
+    #prompt td,#prompt th{padding:.28em .5em;border-bottom:1px solid var(--line);text-align:right}
+    #prompt th{font-size:.86em;color:var(--ink3);font-weight:600}
+    #prompt td:first-child,#prompt th:first-child{text-align:left}
+    #prompt tr.on td{background:var(--ct)}
+  </style>
+  <div class="head"><div><div class="kick"><b>2</b>25′ · deck phần 05</div><h2>Cùng 3.032 token, chỉ đổi thứ tự: chữ đầu tiên đến chậm hơn bao nhiêu?</h2>
+    <p class="lede">A: khối system + 18 tool ở đầu, giờ + câu hỏi ở cuối. B: giờ ở đầu. 20 lượt mỗi bố cục, một slot. <b>Viết dự đoán vào REPORT trước khi chạy.</b></p></div></div>
+  <div class="body c12">
+    <div class="col">
+      <div style="display:flex;gap:.8em;flex-wrap:wrap;align-items:center"><span class="lbl" style="margin:0">Bố cục</span><div class="chips" id="poLayout"></div></div>
+      <div style="display:flex;gap:.8em;flex-wrap:wrap;align-items:center"><span class="lbl" style="margin:0">Cache kiểu</span><div class="chips" id="poEngine"></div></div>
+      <div>
+        <div class="sl"><span>lượt trước (đang nằm trong cache)</span><span id="poPrevN"></span></div>
+        <div class="strip" id="poPrev"></div>
+        <div class="sl"><span>lượt này</span><span id="poNowN"></span></div>
+        <div class="strip" id="poNow"></div>
+        <div class="sl"><span><i style="display:inline-block;width:.8em;height:.8em;background:var(--ok);border-radius:2px"></i> lấy từ cache · <i style="display:inline-block;width:.8em;height:.8em;background:var(--s2);border-radius:2px"></i> phải prefill lại · <i style="display:inline-block;width:.8em;height:.8em;background:var(--bad);border-radius:2px"></i> token đã đổi</span></div>
+      </div>
+      <div class="card tint verdict" id="poVerdict"></div>
+    </div>
+    <div class="col">
+      <span class="lbl">Lệnh</span>
+<pre class="term">python steps/2_prompt_order.py --model models/Qwen3-8B-Q4_K_M.gguf
+python steps/2_prompt_order.py --model ... --trim-demo   <span class="d"># tuỳ chọn</span></pre>
+      <div class="card gatebtn" style="display:flex;flex-direction:column;gap:.6em">
+        <b>Bạn đoán: B chậm hơn A bao nhiêu lần, và <code>--cache-reuse 256</code> cứu được B không?</b>
+        <div class="guess" id="poGuess"></div>
+        <button class="btn" id="poReveal" type="button" disabled>Chốt dự đoán, xem số GV đo</button>
+      </div>
+      <div class="measured">
+        <span class="lbl">GV đo · Qwen3-0.6B Q4_K_M · MacBook Air M4 · 20 lượt</span>
+        <table><tr><th>biến thể</th><th>TTFT trung vị</th><th>prompt_n</th><th>cache_n</th></tr>
+          <tbody id="poTable"></tbody></table>
+        <div class="callout warn" style="margin-top:.6em"><b class="k">Điều GV không đoán trước</b><span id="poLesson"></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>cache_n = số token server lấy từ cache; prompt_n = số token phải tính lại. Cả hai nằm trong <code>timings</code> của mỗi response.</span><button class="next" data-go="quant" type="button">Task 3 · quant →</button></div>
+</section>
+
+<section class="board" id="quant" data-sec="s5" data-group="Bốn câu hỏi" data-title="3 · Quant ladder + gate" style="--c:var(--s5);--ct:var(--s5t)">
+  <style>
+    #quant table{width:100%;border-collapse:collapse;font-size:calc(var(--u)*1.0)}
+    #quant td,#quant th{padding:.32em .4em;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+    #quant th{font-size:.82em;color:var(--ink3);font-weight:600}
+    #quant td:first-child,#quant th:first-child{text-align:left}
+    #quant .bar{display:inline-block;height:.62em;border-radius:2px;background:var(--c);vertical-align:middle;margin-right:.4em;opacity:.8}
+    #quant .pf{font:800 .86em/1 var(--f-mono);padding:.25em .5em;border-radius:.35em}
+    #quant .pf.p{background:var(--okt);color:var(--ok)}#quant .pf.f{background:var(--badt);color:var(--bad)}#quant .pf.h{background:var(--tint2);color:var(--ink3)}
+    #quant .door{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*.7)}
+    #quant .door>div{border-top:calc(var(--u)*.3) solid var(--dc);padding-top:.45em;font-size:calc(var(--u)*1.05);color:var(--ink2)}
+    #quant .door b{display:block;color:var(--ink);font-family:var(--f-display);font-size:1.1em}
+    @media (max-height:800px){#quant .door>div{font-size:calc(var(--u)*.92);line-height:1.3}#quant .door code{display:none}}
+    #quant .locked .range input{pointer-events:none;opacity:.5}
+  </style>
+  <div class="head"><div><div class="kick"><b>3</b>35′ · deck phần 04</div><h2>Q4_K_M nhanh hơn Q8_0: đổi lại mất gì, và có qua gate không?</h2>
+    <p class="lede">Mỗi bản quant: kích thước, tốc độ decode và prefill (lặp ≥ 3 lần), KLD so với bản 16 bit, điểm 30 task tiếng Việt. <b>Ngưỡng gate viết vào <code>submission/gate.json</code> trước khi đo</b>; script từ chối chạy khi ngưỡng còn trống.</p></div></div>
+  <div class="body" style="grid-template-columns:1fr 1.3fr">
+    <div class="col">
+      <div class="door">
+        <div style="--dc:var(--s5)"><b>Cửa 1 · phân phối</b>mean KLD và % trùng token đầu so với bản 16 bit. <code>llama-perplexity --kl-divergence</code></div>
+        <div style="--dc:var(--ink3)"><b>Cửa 2 · context dài</b>needle ở độ dài đã hứa. Tuỳ chọn trong lab, bắt buộc trước khi ship thật.</div>
+        <div style="--dc:var(--s4)"><b>Cửa 3 · việc thật</b>30 task LogiX tiếng Việt, một đáp án kiểm được mỗi câu.</div>
+      </div>
+      <span class="lbl" style="margin-top:.4em">Đặt ngưỡng, chốt, rồi mới xem bản nào qua</span>
+      <div class="card tint" id="qGate" style="display:flex;flex-direction:column;gap:.45em">
+        <div class="range"><span>mean KLD ≤</span><input type="range" id="gK" min="0.005" max="0.2" step="0.005" value="0.05" aria-label="ngưỡng KLD"><output id="gKo"></output></div>
+        <div class="range"><span>trùng token đầu ≥</span><input type="range" id="gT" min="70" max="99" step="1" value="90" aria-label="ngưỡng top-1"><output id="gTo"></output></div>
+        <div class="range"><span>tụt điểm VN ≤</span><input type="range" id="gV" min="0" max="30" step="1" value="5" aria-label="ngưỡng tụt điểm"><output id="gVo"></output></div>
+        <div style="display:flex;gap:.6em"><button class="btn" id="gLock" type="button">Chốt ngưỡng</button><button class="btn ghost" id="gReset" type="button">Đặt lại</button></div>
+      </div>
+<pre class="term">python steps/3_quant.py --models models/Qwen3-8B-Q4_K_M.gguf models/Qwen3-8B-Q8_0.gguf \
+   --kld-base models/Qwen3-8B-base.kld</pre>
+    </div>
+    <div class="col">
+      <span class="lbl">GV đo · Qwen3-0.6B · MacBook Air M4 · llama-bench ×3</span>
+      <table><tr><th>bản</th><th>GiB</th><th>decode t/s</th><th>prefill t/s</th><th>KLD</th><th>top-1</th><th>VN /30</th><th>gate</th></tr><tbody id="qTable"></tbody></table>
+      <div class="callout" id="qLesson"></div>
+      <p class="toy">KLD trên 16 chunk × 512 token; điểm VN so với BF16 (22/30). Model 0,6B: để thấy cơ chế, không để kết luận về 8B.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Decode nhanh lên, prefill gần như đứng yên: quant weights làm nhỏ thứ decode phải đọc mỗi bước, không làm nhỏ phép tính của prefill.</span><button class="next" data-go="knee" type="button">Task 4 · knee →</button></div>
+</section>
+
+<section class="board" id="knee" data-sec="s1" data-group="Bốn câu hỏi" data-title="4 · Open-loop sweep, knee" style="--c:var(--s1);--ct:var(--s1t)">
+  <style>
+    #knee .sim{position:relative;border-radius:calc(var(--u)*.8);background:var(--tint);overflow:hidden}
+    #knee .sim svg{width:100%;height:100%;display:block}
+    #knee .ro{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*.6)}
+    #knee .ro .stat b{font-size:calc(var(--u)*1.75)}
+    #knee .ro .stat.badv b{color:var(--bad)}
+    #knee .chart{width:100%;height:100%}
+    #knee .ctl{display:grid;grid-template-columns:1fr auto;gap:.5em 1em;align-items:center}
+  </style>
+  <div class="head"><div><div class="kick"><b>4</b>25′ · deck phần 01</div><h2>Tốc độ đến bao nhiêu thì p95 TTFT vượt SLO? Thêm slot dời knee được bao xa?</h2>
+    <p class="lede">Request đến theo nhịp Poisson của riêng nó, không chờ nhau. Với mỗi <code>-np</code>, tăng dần rate và đo p95 TTFT; knee là rate cao nhất còn dưới SLO. <b>Ghi SLO trước khi nhìn số.</b></p></div></div>
+  <div class="body" style="grid-template-columns:1.25fr 1fr;gap:calc(var(--u)*1.6)">
+    <div class="col">
+      <div class="ctl">
+        <div class="range"><span>rate</span><input type="range" id="kRate" min="0.2" max="5" step="0.05" value="1.5" aria-label="tốc độ đến"><output id="kRateO"></output></div>
+        <div class="chips" id="kNp"></div>
+        <div class="chips" id="kLoop"></div>
+        <button class="btn ghost" id="kReset" type="button">↺ chạy lại</button>
+      </div>
+      <div class="sim" style="flex:1;min-height:0"><svg id="kSim" viewBox="0 0 640 250" role="img" aria-label="Mô phỏng hàng chờ: request đến, chờ, vào slot, xong"></svg></div>
+      <div class="ro" id="kRo"></div>
+      <p class="toy">Mô phỏng (không phải số đo): sức chứa mỗi <code>-np</code> chỉnh theo số request/giây GV đo xong được với Qwen3-0.6B (biểu đồ bên phải). Lab đo đường thật của máy bạn.</p>
+    </div>
+    <div class="col">
+      <span class="lbl">GV đo thật · p95 TTFT theo rate · Qwen3-0.6B Q4_K_M · prefix riêng mỗi request</span>
+      <svg class="chart" id="kChart" viewBox="0 0 420 300" role="img" aria-label="Đường p95 TTFT đo được theo rate cho các mức -np"></svg>
+<pre class="term">python steps/4_sweep.py --model models/Qwen3-8B-Q4_K_M.gguf --np 1 2 4
+<span class="d"># --rates 0.05 0.1 0.2 0.4 --n 24  --slo-ttft 2 --prefix shared|unique</span></pre>
+    </div>
+  </div>
+  <div class="foot"><span>Open-loop: máy chậm thì hàng chờ dài ra. Closed-loop: máy chậm thì người dùng giả cũng gửi chậm lại, nên p95 đẹp giả.</span><button class="next" data-go="report" type="button">Viết khuyến nghị →</button></div>
+</section>
+
+<!-- ======================= NỘP ======================= -->
+<section class="board" id="report" data-sec="s6" data-group="Nộp" data-title="Từ số đo tới khuyến nghị" style="--c:var(--s6);--ct:var(--s6t)">
+  <style>
+    #report .secs{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*.35)}
+    #report .sec{display:grid;grid-template-columns:calc(var(--u)*2.6) 1fr;gap:.2em .9em;align-items:center;border-radius:calc(var(--u)*.6);padding:.4em .7em;cursor:pointer;border:1px solid transparent}
+    #report .sec:hover,#report .sec.on{border-color:var(--c);background:var(--ct)}
+    #report .sec i{grid-row:span 2;font-style:normal;display:grid;place-items:center;width:calc(var(--u)*2.4);height:calc(var(--u)*2.4);border-radius:.4em;background:var(--tint2);font:800 calc(var(--u)*1)/1 var(--f-mono);color:var(--c)}
+    #report .sec b{font-family:var(--f-display)}
+    #report .sec span{color:var(--ink3);font-size:.86em;line-height:1.3}
+    #report .ex{border-left:calc(var(--u)*.3) solid var(--c);background:var(--board);border-radius:0 .6em .6em 0;padding:.6em 1em;font-size:calc(var(--u)*1.04);line-height:1.45;color:var(--ink2);flex:1;min-height:0;overflow:auto}
+    #report .ex b{color:var(--ink)}
+    #report .term{font-size:calc(var(--u)*.86);padding-right:calc(var(--u)*1.2);line-height:1.36;flex:1;min-height:0;overflow:auto}
+    #report .rub{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*.6)}
+    #report .rub div{border-top:calc(var(--u)*.25) solid var(--c);padding-top:.35em;font-size:calc(var(--u)*1.02);color:var(--ink2);line-height:1.35}
+    #report .rub b{display:block;color:var(--ink);font-family:var(--f-display)}
+  </style>
+  <div class="head"><div><div class="kick"><b>5</b>Nộp · 12:45–13:00</div><h2>Một khuyến nghị có số, và một mục "Giới hạn" nói thật</h2>
+    <p class="lede"><code>submission/REPORT.md</code> đã có khung sáu mục. Bấm từng mục để xem một câu mẫu GV viết từ chính số đo của mình (Qwen3-0.6B).</p></div></div>
+  <div class="body c12">
+    <div class="col">
+      <div class="secs" id="repSecs"></div>
+      <div class="ex" id="repEx"></div>
+    </div>
+    <div class="col">
+<pre class="term nocopy" id="repVerify"></pre>
+      <div class="rub">
+        <div><b>Tái lập</b>lặp ≥ 3, ghi máy, engine, cờ</div>
+        <div><b>Dự đoán trước</b>prompt order, ngưỡng gate, SLO</div>
+        <div><b>Đọc đúng</b>cache_n, KLD, knee ổn định</div>
+        <div><b>Tôn trọng gate</b>không ship bản trượt</div>
+        <div><b>Giá của slot</b>knee đổi lấy ITL</div>
+        <div><b>Giới hạn</b>nói điều có thể làm số sai</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Không chấm máy ai nhanh hơn: nói rõ giới hạn thì không bị trừ; số lệch <code>results/</code> thì trừ nặng.</span><button class="next" data-go="faq" type="button">Khi có sự cố →</button></div>
+</section>
+
+<section class="board" id="faq" data-sec="s7" data-group="Nộp" data-title="Sự cố hay gặp" style="--c:var(--s7);--ct:var(--s7t)">
+  <style>#faq .acc{columns:2;column-gap:calc(var(--u)*2.4);font-size:calc(var(--u)*1.12)}#faq .acc details{break-inside:avoid}</style>
+  <div class="head"><div><div class="kick"><b>?</b>Hỏi đáp</div><h2>Sự cố hay gặp, và việc nên làm</h2></div></div>
+  <div class="body" style="overflow:auto"><div class="acc" id="faqAcc"></div></div>
+  <div class="foot"><span>Không có ở đây: hỏi TA, kèm dòng lỗi cuối của <code>results/logs/*.log</code>.</span><button class="next" data-go="clocks" type="button">Hiểu thêm →</button></div>
+</section>
+
+<!-- ======================= HIỂU THÊM ======================= -->
+<section class="board" id="clocks" data-sec="s8" data-group="Hiểu thêm · không bắt buộc" data-title="Hai đồng hồ: prefill và decode" style="--c:var(--s8);--ct:var(--s8t)">
+  <style>
+    #clocks .tl{position:relative;height:calc(var(--u)*4.4);border-radius:calc(var(--u)*.6);background:var(--tint);overflow:hidden;display:flex}
+    #clocks .tl span{display:flex;align-items:center;justify-content:center;font:700 calc(var(--u)*.95)/1.1 var(--f-mono);color:#fff;white-space:nowrap;overflow:hidden;transition:flex-basis .3s}
+    #clocks .tl .pf{background:var(--s4)}#clocks .tl .ch{background:var(--ok)}#clocks .tl .dc{background:var(--s8)}
+    #clocks .marks{display:flex;justify-content:space-between;font:calc(var(--u)*.9) var(--f-mono);color:var(--ink3)}
+  </style>
+  <div class="head"><div><div class="kick"><b>A</b>Hiểu thêm · deck phần 02</div><h2>Chữ đầu do prefill quyết định, nhịp chữ do decode quyết định</h2>
+    <p class="lede">Prefill đọc cả prompt một lượt, tốn phép tính. Decode sinh từng token và mỗi bước đọc lại toàn bộ weights, tốn băng thông. Kéo thử: quant đổi đồng hồ nào?</p></div></div>
+  <div class="body c21">
+    <div class="col">
+      <div style="display:flex;gap:.8em;flex-wrap:wrap;align-items:center"><span class="lbl" style="margin:0">Bản (số GV đo)</span><div class="chips" id="ckModel"></div></div>
+      <div class="range"><span>prompt</span><input type="range" id="ckP" min="50" max="8000" step="50" value="3032" aria-label="token prompt"><output id="ckPo"></output></div>
+      <div class="range"><span>trong cache</span><input type="range" id="ckC" min="0" max="100" step="1" value="0" aria-label="phần trăm prompt đã có trong cache"><output id="ckCo"></output></div>
+      <div class="range"><span>output</span><input type="range" id="ckO" min="8" max="1000" step="8" value="200" aria-label="token output"><output id="ckOo"></output></div>
+      <div class="tl" id="ckTl"></div>
+      <div class="marks"><span>gửi</span><span id="ckTtft"></span><span id="ckEnd"></span></div>
+      <div class="stats" id="ckStats"></div>
+    </div>
+    <div class="col">
+      <div class="callout"><b class="k">Để ý</b><span id="ckNote"></span></div>
+      <p class="toy">Tốc độ lấy từ llama-bench của GV (pp512, tg128) trên MacBook Air M4; 8B là probe một lần. Cache giả định không tốn gì; thật ra vẫn mất vài chục ms.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Task 3 đo đúng hai tốc độ này cho từng bản quant của bạn.</span><button class="next" data-go="ceiling" type="button">Trần decode →</button></div>
+</section>
+
+<section class="board" id="ceiling" data-sec="s8" data-group="Hiểu thêm · không bắt buộc" data-title="Trần decode = băng thông ÷ byte" style="--c:var(--s8);--ct:var(--s8t)">
+  <style>
+    #ceiling .bars{display:flex;flex-direction:column;gap:calc(var(--u)*.7)}
+    #ceiling .br{display:grid;grid-template-columns:calc(var(--u)*11) 1fr calc(var(--u)*9);gap:.8em;align-items:center;font-size:calc(var(--u)*1.1)}
+    #ceiling .track{position:relative;height:calc(var(--u)*2.1);background:var(--tint);border-radius:.4em;overflow:hidden}
+    #ceiling .track i{position:absolute;left:0;top:0;bottom:0;border-radius:.4em;transition:width .35s}
+    #ceiling .track i.cap{background:var(--ct);border:2px dashed var(--c)}
+    #ceiling .track i.got{background:var(--c);top:22%;bottom:22%}
+    #ceiling .br b{font-family:var(--f-mono)}
+  </style>
+  <div class="head"><div><div class="kick"><b>B</b>Hiểu thêm · deck phần 02, 06</div><h2>Mỗi token decode phải đọc lại toàn bộ weights: băng thông đặt trần</h2>
+    <p class="lede">tokens/s ≤ băng thông bộ nhớ ÷ byte đọc mỗi bước. Chọn máy: thanh nét đứt là trần, thanh đặc là số GV đo trên MacBook Air M4.</p></div></div>
+  <div class="body c21">
+    <div class="col">
+      <div style="display:flex;gap:.8em;flex-wrap:wrap;align-items:center"><span class="lbl" style="margin:0">Máy</span><div class="chips" id="ceDev"></div></div>
+      <div class="bars" id="ceBars"></div>
+    </div>
+    <div class="col">
+      <div class="big" id="ceBig"></div>
+      <div class="callout"><b class="k">Đọc</b><span id="ceNote"></span></div>
+      <p class="toy">Băng thông theo thông số nhà sản xuất; trần bỏ qua KV và overhead nên là cận trên. Số đo chỉ có cho Apple M4.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Vì vậy Q4 nhanh hơn Q8 ở decode: ít byte hơn mỗi bước. Prefill không bị giới hạn bởi điều này.</span><button class="next" data-go="slots" type="button">Mỗi slot một cache →</button></div>
+</section>
+
+<section class="board" id="slots" data-sec="s8" data-group="Hiểu thêm · không bắt buộc" data-title="-np: mỗi slot một cache riêng" style="--c:var(--s8);--ct:var(--s8t)">
+  <style>
+    #slots .sl{display:grid;gap:calc(var(--u)*.6)}
+    #slots .slot{display:grid;grid-template-columns:calc(var(--u)*6) 1fr calc(var(--u)*10);gap:.8em;align-items:center;font-size:calc(var(--u)*1.05)}
+    #slots .ctx{height:calc(var(--u)*2.2);border-radius:.4em;background:var(--tint);border:1px solid var(--line);position:relative;overflow:hidden}
+    #slots .ctx i{position:absolute;top:0;bottom:0;left:0;background:var(--ok);opacity:.85;transition:width .4s}
+    #slots .ctx i.cold{background:var(--s2)}
+    #slots .ctx i.none{width:0!important}
+    #slots .slot b{font-family:var(--f-mono)}
+    #slots .tag{font:700 calc(var(--u)*.9)/1 var(--f-mono);padding:.3em .5em;border-radius:.35em;text-align:center}
+    #slots .tag.hit{background:var(--okt);color:var(--ok)}#slots .tag.cold{background:var(--s2t);color:var(--s2)}#slots .tag.idle{background:var(--tint2);color:var(--ink3)}
+  </style>
+  <div class="head"><div><div class="kick"><b>C</b>Hiểu thêm · vì sao starter warm-up mọi slot</div><h2><code>-np 4</code> = bốn cache riêng: prefix nằm trong slot 0 không giúp slot 1</h2>
+    <p class="lede">llama-server chia <code>-c</code> cho các slot và mỗi slot nhớ prompt cuối của chính nó. vLLM và SGLang dùng chung một cache theo block cho mọi request: cùng prefix là dùng lại, bất kể request nào.</p></div></div>
+  <div class="body c21">
+    <div class="col">
+      <div style="display:flex;gap:.8em;flex-wrap:wrap;align-items:center"><div class="chips" id="slEngine"></div><div class="chips" id="slStep"></div></div>
+      <div class="sl" id="slSlots"></div>
+      <div class="small muted" id="slCap"></div>
+    </div>
+    <div class="col">
+      <span class="lbl">GV đo · Qwen3-0.6B · -np 4 · 4 request cùng lúc, prompt 3k token chung</span>
+      <table style="width:100%;border-collapse:collapse;font-size:calc(var(--u)*.98)" id="slTable"></table>
+      <div class="callout warn"><b class="k">Hệ quả cho task 4</b>Không warm-up, slot nào cũng trả một lượt prefill lạnh đầu sweep và kéo p95 lên. Starter gửi <code>-np</code> request cùng lúc, hai lượt, trước khi đo.</div>
+    </div>
+  </div>
+  <div class="foot"><span>Mỗi slot có <code>-c ÷ -np</code> token context khi đặt <code>-np</code> cố định: sweep đặt <code>-c = 4096 × -np</code>.</span><button class="next" data-go="start" type="button">Về đầu ↺</button></div>
+</section>
+
+  </div></div>
+</section>
+</div>
+
+<div class="search" id="search" role="dialog" aria-label="Tìm">
+  <div class="box"><input id="q" type="search" placeholder="Tìm: cache-reuse, -np, KLD, knee, port…" autocomplete="off">
+    <ul id="qres"></ul><div class="hint"><kbd>↑</kbd> <kbd>↓</kbd> chọn · <kbd>Enter</kbd> mở · <kbd>Esc</kbd> đóng</div></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS="http://www.w3.org/2000/svg";
+const store={get(k,d){try{const v=localStorage.getItem("n22g:"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("n22g:"+k,JSON.stringify(v))}catch(e){}}};
+function el(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e}
+function h(html){const t=document.createElement("template");t.innerHTML=html.trim();return t.content.firstElementChild}
+function rng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+const fmt=(x,d=2)=>Number.isFinite(x)?x.toFixed(d):"–";
+
+/* ================= shell ================= */
+const boards=$$(".board"), toc=$("#toc"); let cur=0;
+const seen=new Set(store.get("seen",[]));
+let lastGroup="";
+boards.forEach((b,i)=>{
+  if(b.dataset.group!==lastGroup){lastGroup=b.dataset.group;toc.appendChild(h(`<h6>${lastGroup}</h6>`))}
+  const a=h(`<a href="#${b.id}"><i style="background:var(--${b.dataset.sec});color:var(--${b.dataset.sec})"></i><span>${b.dataset.title}</span></a>`);
+  a.addEventListener("click",e=>{e.preventDefault();show(i);$("#rail").classList.remove("open")});
+  toc.appendChild(a);b._a=a;
+});
+function show(i,push=true){
+  i=Math.max(0,Math.min(boards.length-1,i));
+  if(document.activeElement&&boards[cur].contains(document.activeElement))document.activeElement.blur();
+  boards[cur].classList.remove("on");boards[cur]._a.classList.remove("on");
+  cur=i;const b=boards[i];b.classList.add("on");b._a.classList.add("on");b._a.scrollIntoView({block:"nearest"});
+  seen.add(b.id);store.set("seen",[...seen]);boards.forEach(x=>x._a.classList.toggle("seen",seen.has(x.id)&&x!==b));
+  $("#crumb").textContent=b.dataset.group+" · "+b.dataset.title;
+  $("#count").textContent=(i+1)+" / "+boards.length;
+  const bar=$("#progbar");bar.style.width=((i+1)/boards.length*100)+"%";bar.style.setProperty("--cur",`var(--${b.dataset.sec})`);bar.style.background=`var(--${b.dataset.sec})`;
+  if(push)history.replaceState(null,"","#"+b.id);
+  document.title="N22 Lab Copilot · "+b.dataset.title;
+  if(b._onShow)b._onShow();
+}
+function go(id){const i=boards.findIndex(b=>b.id===id);if(i>=0)show(i)}
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){e.preventDefault();go(g.dataset.go)}});
+$("#prev").onclick=()=>show(cur-1);$("#next").onclick=()=>show(cur+1);
+$("#menu").onclick=()=>$("#rail").classList.toggle("open");
+const typing=t=>t&&(t.tagName==="INPUT"&&t.type!=="range"&&t.type!=="checkbox"||t.tagName==="TEXTAREA");
+document.addEventListener("keydown",e=>{
+  if($("#search").classList.contains("on"))return;
+  if(typing(e.target))return;
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.target.type==="range"&&(e.key==="ArrowLeft"||e.key==="ArrowRight"))return;
+  if(e.key==="ArrowRight"||e.key==="PageDown"){e.preventDefault();show(cur+1)}
+  else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();show(cur-1)}
+  else if(e.key==="Home"){show(0)}else if(e.key==="End"){show(boards.length-1)}
+  else if(e.key==="/"){e.preventDefault();openSearch()}
+  else if(e.key==="d"||e.key==="D"){toggleTheme()}
+});
+/* theme */
+function applyTheme(t){if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;
+  const dark=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;$("#theme").textContent=dark?"☀ Sáng":"☾ Tối"}
+function toggleTheme(){const dark=document.documentElement.dataset.theme?document.documentElement.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
+  const t=dark?"light":"dark";store.set("theme",t);applyTheme(t)}
+applyTheme(store.get("theme",null));$("#theme").onclick=toggleTheme;
+/* copy buttons on terminals */
+$$("pre.term,pre.code").forEach(p=>{if(p.closest("#rcBody")||p.classList.contains("nocopy"))return;
+  if(p.classList.contains("code"))p.style.position="relative";
+  const b=h(`<button class="copy" type="button">copy</button>`);
+  b.onclick=()=>{const txt=p.innerText.replace(/^copy\n?/,"").split("\n").filter(l=>!/^\s*(FAIL|INFO|ĐỦ|CHƯA|#\s*hoặc)/.test(l)).map(l=>l.replace(/^\$ /,"")).join("\n").trim();
+    (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{b.textContent="đã copy";b.classList.add("done");setTimeout(()=>{b.textContent="copy";b.classList.remove("done")},1400)}).catch(()=>{b.textContent="chọn tay"})};
+  p.prepend(b)});
+
+function acc(id,items,open=[]){$("#"+id).innerHTML=items.map(([q,a],i)=>`<details${open.includes(i)?" open":""}><summary>${q}</summary><div>${a}</div></details>`).join("")}
+const nf=x=>Math.round(x).toLocaleString("en-US");
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+
+/* ================= reference data (GV runs, injected by build.py) ================= */
+const REF={"kv": {"calc": [{"config": "Qwen3-0.6B.json", "layers": 28, "kv_heads": 8, "head_dim": 128, "bytes_per_token_f16": 114688.0}, {"config": "Qwen3-1.7B.json", "layers": 28, "kv_heads": 8, "head_dim": 128, "bytes_per_token_f16": 114688.0}, {"config": "Qwen3-14B.json", "layers": 40, "kv_heads": 8, "head_dim": 128, "bytes_per_token_f16": 163840.0}, {"config": "Qwen3-4B.json", "layers": 36, "kv_heads": 8, "head_dim": 128, "bytes_per_token_f16": 147456.0}, {"config": "Qwen3-8B.json", "layers": 36, "kv_heads": 8, "head_dim": 128, "bytes_per_token_f16": 147456.0}], "checks": [{"cache_type": "f16", "ctx": 4096, "calc_mib": 448.0, "server_mib": 448.0, "diff_pct": 0.0}, {"cache_type": "q8_0", "ctx": 4096, "calc_mib": 238.0, "server_mib": 238.0, "diff_pct": 0.0}, {"cache_type": "q4_0", "ctx": 4096, "calc_mib": 126.0, "server_mib": 126.0, "diff_pct": 0.0}]}, "po": {"runs": [{"variant": "A·reuse 0", "ttft_ms": 70, "prompt_n": 42.5, "cache_n": 2990.0, "turns": [71, 80, 77, 78, 71, 71, 68, 56, 60, 59, 63, 64, 62, 62, 72, 72, 67, 75, 78, 70]}, {"variant": "B·reuse 0", "ttft_ms": 3528, "prompt_n": 3018.5, "cache_n": 14.0, "turns": [3222, 3276, 3304, 3310, 3374, 3378, 3422, 3412, 3449, 3527, 3558, 3530, 3609, 3633, 3646, 3771, 4407, 3748, 3851, 3742]}, {"variant": "B·reuse 256", "ttft_ms": 3808, "prompt_n": 3018.5, "cache_n": 14.0, "turns": [3665, 3814, 3802, 3845, 3837, 3804, 3722, 3748, 3748, 3732, 3809, 3776, 3808, 3800, 4078, 3867, 3842, 4152, 3926, 3912]}], "trim": [{"reuse": 0, "req": "old: có ghi chú ở đầu", "ttft_ms": 2740, "cache_n": 0}, {"reuse": 0, "req": "new: bỏ ghi chú", "ttft_ms": 3261, "cache_n": 3}, {"reuse": 256, "req": "old: có ghi chú ở đầu", "ttft_ms": 3043, "cache_n": 0}, {"reuse": 256, "req": "new: bỏ ghi chú", "ttft_ms": 56, "cache_n": 3002}]}, "quant": {"gate": {"max_mean_kld": 0.1, "min_same_top_pct": 85, "max_vi_drop_pts": 5, "why": "Ví dụ của GV cho Qwen3-0.6B: KLD và top-1 lấy theo mức lệch chấp nhận được với model rất nhỏ; mất tối đa 5 điểm % trên 30 task tiếng Việt (1–2 câu).", "file_edited": "2026-12-06T20:00:00"}, "rows": [{"model": "Qwen3-0.6B-Q4_K_M", "gib": 0.3695, "tg": 140.983755, "tg_sd": 11.025488, "pp": 1584.421762, "kld": 0.057265, "top": 84.975, "vi": 16, "n": 30}, {"model": "Qwen3-0.6B-Q8_0", "gib": 0.5955, "tg": 102.903511, "tg_sd": 2.03326, "pp": 1897.181928, "kld": 0.000582, "top": 98.039, "vi": 23, "n": 30}, {"model": "Qwen3-0.6B-BF16", "gib": 1.1159, "tg": 67.591159, "tg_sd": 0.936659, "pp": 1537.944304, "kld": 0.0, "top": 99.951, "vi": 22, "n": 30}]}, "sweep": {"slo": {"ttft_p95_s": 2.0, "itl_s": 0.1}, "rates": [1.341, 2.012, 2.683, 3.353, 4.024, 5.365, 6.707, 8.048], "curves": [{"np": 1, "knee": 2.683, "pts": [{"rate": 1.341, "p95": 0.7184702500017011, "itl": 0.0107698225806563, "good": 1.3057684524870412, "done": 1.3057684524870412, "stable": true}, {"rate": 2.012, "p95": 0.9562418749992503, "itl": 0.01087677419362139, "good": 1.9041023599733926, "done": 1.9041023599733926, "stable": true}, {"rate": 2.683, "p95": 1.4150639580002462, "itl": 0.010899388419338426, "good": 2.162501246331781, "done": 2.162501246331781, "stable": true}, {"rate": 3.353, "p95": 2.2060000829987985, "itl": 0.011013841419386858, "good": 1.9566996562500432, "done": 2.301999595588286, "stable": false}, {"rate": 4.024, "p95": 2.836226125000394, "itl": 0.010956141128953012, "good": 1.4259882323846282, "done": 2.3766470539743803, "stable": false}]}, {"np": 2, "knee": 4.024, "pts": [{"rate": 1.341, "p95": 0.5995917920008651, "itl": 0.01827671406901008, "good": 1.3054975117330132, "done": 1.3054975117330132, "stable": true}, {"rate": 2.012, "p95": 0.763940790999186, "itl": 0.018156275862064173, "good": 1.9287107985910796, "done": 1.9287107985910796, "stable": true}, {"rate": 2.683, "p95": 0.9154228330007754, "itl": 0.01834715322582915, "good": 2.4791326499268633, "done": 2.4791326499268633, "stable": true}, {"rate": 3.353, "p95": 1.2487196660003974, "itl": 0.018537533034571518, "good": 2.6474930948963245, "done": 2.6474930948963245, "stable": true}, {"rate": 4.024, "p95": 1.660073040999123, "itl": 0.01802714245164797, "good": 2.8419876030008444, "done": 2.8419876030008444, "stable": true}, {"rate": 5.365, "p95": 2.982501083999523, "itl": 0.019119888419335176, "good": 1.7823870611863488, "done": 2.74213394028669, "stable": false}, {"rate": 6.707, "p95": 3.755843167000421, "itl": 0.018917388451588902, "good": 1.3639155632895534, "done": 2.727831126579107, "stable": false}]}, {"np": 4, "knee": 2.683, "pts": [{"rate": 1.341, "p95": 0.16915391699876636, "itl": 0.019076114965518455, "good": 1.3050367932816718, "done": 1.3050367932816718, "stable": true}, {"rate": 2.012, "p95": 1.1556830420013284, "itl": 0.02715378548142595, "good": 1.8662919183605655, "done": 1.8662919183605655, "stable": true}, {"rate": 2.683, "p95": 0.8898671669994656, "itl": 0.027756659700025922, "good": 2.2874139540113263, "done": 2.2874139540113263, "stable": true}, {"rate": 3.353, "p95": 2.0378958340006648, "itl": 0.029706106193536412, "good": 1.880027293134398, "done": 2.211796815452233, "stable": false}, {"rate": 4.024, "p95": 2.722499332998268, "itl": 0.034665905903239036, "good": 1.7757731272249917, "done": 2.3676975029666556, "stable": false}]}, {"np": 8, "knee": 2.012, "pts": [{"rate": 1.341, "p95": 0.9512247079983354, "itl": 0.021829299741863994, "good": 1.2946139091165585, "done": 1.2946139091165585, "stable": true}, {"rate": 2.012, "p95": 1.3033624999989115, "itl": 0.05218754882750137, "good": 1.5659772080755443, "done": 1.7399746756394936, "stable": true}, {"rate": 2.683, "p95": 2.0260072909986775, "itl": 0.06687034948387713, "good": 1.859083557788198, "done": 2.065648397542442, "stable": true}, {"rate": 3.353, "p95": 5.415823749997799, "itl": 0.05301201477413997, "good": 0.5043874280395576, "done": 1.6812914267985253, "stable": true}]}]}, "slots": {"what": "llama-server b12977, Qwen3-0.6B-Q4_K_M, -np 4 -c 16384, không -kvu. Một request (prompt 3k token) rồi 4 request khác nhau cùng lúc (cùng khối 3k đầu), rồi lại đúng 4 request đó cùng lúc. Đo một lần trên MacBook Air M4 (máy đã nóng).", "first": {"ttft_s": 4.3, "prompt_n": 3027, "cache_n": 0}, "burst1": [{"ttft_s": 5.54, "prompt_n": 3032, "cache_n": 0}, {"ttft_s": 0.11, "prompt_n": 50, "cache_n": 2990}, {"ttft_s": 8.66, "prompt_n": 3032, "cache_n": 0}, {"ttft_s": 12.96, "prompt_n": 3039, "cache_n": 0}], "burst2": [{"ttft_s": 1.28, "prompt_n": 1, "cache_n": 3031}, {"ttft_s": 1.28, "prompt_n": 1, "cache_n": 3039}, {"ttft_s": 1.29, "prompt_n": 1, "cache_n": 3031}, {"ttft_s": 1.29, "prompt_n": 1, "cache_n": 3038}]}, "probe8b": {"what": "Thời gian đo thật một lần trên MacBook Air M4 16 GB (không quạt, đã nóng sau ~1 giờ chạy), llama.cpp b12977, Qwen3-8B-Q4_K_M (Qwen/Qwen3-8B-GGUF, sha256 d98cdcbd…). Dùng để ước lượng thời gian lab, không phải kết quả lab.", "created": "2026-12-06", "llama_bench": {"pp512_tok_s": [77.2, 69.8], "pp2048_tok_s": 67.0, "tg64_tok_s": 12.8}, "prompt_order_3k": {"cold_ttft_s": [44.25, 32.46, 32.49], "warm_A_ttft_s": 0.66, "cache_n_warm": 2990, "prompt_per_second": [68.5, 93.1, 93.4]}, "sweep_request_warm": {"ttft_s": 0.7, "e2e_s": 2.99, "n_predict": 32, "tg_tok_s": 13.6}, "estimates_min": {"task2_20_turns_A_B_B256": 23, "task2_10_turns_A_B": 6.5, "task4_np_1_2_4": 16, "task4_add_np_8": 10, "task3_two_quants": 11}}, "verify": "PASS  1 · KV calculator                5 config tính được (cần ≥ 3)\nPASS  1 · khớp server                  3 lần đối chiếu, lệch lớn nhất 0.00 % (cần ≤ 2 %)\nPASS  2 · thứ tự prompt                bố cục đã đo: ['A', 'B'] (cần A và B)\nPASS  2 · đủ lượt                      mỗi biến thể ≥ 20 lượt\nPASS  2 · cache_n                      có số token lấy từ cache mỗi lượt\nINFO  2 · trim demo                    đã chạy thí nghiệm tuỳ chọn --trim-demo\nPASS  3 · quant ladder                 3 bản quant (cần ≥ 2)\nPASS  3 · lặp lại                      mọi số tốc độ có ≥ 3 lần lặp\nPASS  3 · cửa 1 + cửa 3                có KLD và điểm tiếng Việt cho mọi bản\nPASS  3 · ngưỡng viết trước khi đo     gate.json sửa lần cuối 2026-12-06T20:00:00, số đo lúc 2026-12-06T21:20:49\nPASS  4 · open-loop                    kiểu tải: open-loop poisson\nPASS  4 · SLO                          SLO: {'ttft_p95_s': 2.0, 'itl_s': 0.1}\nPASS  4 · số slot                      -np đã đo: [1, 2, 4, 8] (cần ≥ 2 mức)\nPASS  4 · số mức tải                   mỗi đường ≥ 4 mức rate\nPASS  4 · knee                         knee: [2.683, 4.024, 2.683, 2.012]\nPASS  REPORT · đã điền                 không còn ô [điền …]\nPASS  REPORT · mục Khuyến nghị         \nPASS  REPORT · mục KV                  \nPASS  REPORT · mục Thứ tự prompt       \nPASS  REPORT · mục Quant               \nPASS  REPORT · mục Knee                \nPASS  REPORT · mục Giới hạn            \nPASS  REPORT · số knee                 REPORT có ít nhất một giá trị knee của results/sweep.json\nPASS  REPORT · tên bản quant           REPORT nêu tên bản quant khuyến nghị\nPASS  REPORT · số tốc độ               có tg t/s khớp results/quant.json\nPASS  REPORT · gate                    bản khuyến nghị qua gate (hoặc ghi rõ là trượt)\nPASS  REPORT · số TTFT                 REPORT có TTFT trung vị khớp results/prompt_order.json\n\n26 PASS · 0 FAIL · 1 INFO\nverify.py chỉ kiểm tra deliverable có đủ và khớp nhau; điểm do TA chấm theo RUBRIC.md.\n", "report": {"Khuyến nghị": "Dùng llama-server với **Qwen3-0.6B-Q8_0**, `-np 2`, prompt đặt khối system + tool cố định ở đầu. Ở SLO TTFT p95 ≤ 2 s, knee của `-np 2` là **4.02** req/s (`-np 1`: 2.68, `-np 4`: 2.68), goodput cao nhất 2.84 req/s. Q8_0 qua gate; Q4_K_M nhanh hơn 37 % ở decode nhưng **trượt** cả cửa 1 (top-1 84,98 % < 85 %) lẫn cửa 3 (tụt 6/30 câu), nên không ship Q4_K_M.", "1 · KV calculator": "bytes/token = 2 × layers × kv_heads × head_dim × 2 byte. Qwen3-0.6B và 1.7B: 114.688 B (28 × 8 × 128); 4B và 8B: 147.456 B (36 × 8 × 128); 14B: 163.840 B. Ở `-c 4096` với 0.6B: tính 448,00 MiB, llama-server báo 448,00 MiB; với KV q8_0 238,00 / 238,00, q4_0 126,00 / 126,00. Lệch 0 %: Qwen3 là attention chuẩn (GQA), không có sliding window hay layer tuyến tính, nên công thức đúng nguyên.", "2 · Thứ tự prompt": "Dự đoán trước khi đo: B chậm hơn A khoảng 10 lần, `--cache-reuse 256` cứu được B. Đo 20 lượt, `-np 1`: TTFT trung vị A **70** ms (cache_n 2.990, chỉ tính lại 42 token), B **3528** ms (cache_n 14), B với reuse 256 **3808** ms (cache_n 14). B chậm hơn A khoảng 50 lần, và reuse **không** cứu được: trong b12977, vòng reuse chỉ bỏ qua token trong cache, không bỏ qua token mới của prompt, nên một token giờ đã đổi chặn mọi khớp phía sau. Thí nghiệm `--trim-demo` (bỏ một đoạn đầu thay vì đổi token): reuse 256 đưa TTFT từ 3261 ms xuống 56 ms. Dự đoán của chúng tôi sai ở nửa sau.", "3 · Quant ladder và gate": "Ngưỡng (ghi trong `submission/gate.json` trước khi đo): mean KLD ≤ 0,10; trùng token đầu ≥ 85 %; tụt điểm tiếng Việt ≤ 5 điểm % so với BF16.\nQuant tăng tốc decode (67,6 → 102,9 → 141,0 t/s), không tăng tốc prefill (1.538–1.897 t/s, chênh trong mức nhiễu do máy nóng). Q8_0 hơn BF16 một câu: 30 câu không đủ phân biệt chênh ±1.", "4 · Knee": "Open-loop Poisson, 20 request mỗi mức, cùng một chuỗi đến cho mọi mức (rate = 0,5 … 2,5 × tốc độ một request chạy một mình), prefix chung đã nằm trong cache mọi slot. Knee (p95 TTFT ≤ 2 s, hàng chờ không dài ra): `-np 1` 2.68, `-np 2` **4.02**, `-np 4` 2.68, `-np 8` 2.01 req/s. Dự đoán trước khi đo: `-np 4` tốt nhất. Sai: trên GPU M4 của laptop, hai slot đã dùng gần hết sức tính; thêm slot chỉ làm mỗi bước decode chậm hơn (ITL p50 11 → 18 → 19–35 → 22–67 ms) mà không xong thêm request nào mỗi giây (goodput max 2,16 / 2,84 / 2,29 / 1,86). Ở `-np 4`, mức 2,01 cho p95 1,16 s còn mức 2,68 cho 0,89 s: răng cưa của 20 request, không phải xu hướng.", "Giới hạn": "Model 0,6B, không phải 8B của đề; với 8B mỗi request lâu hơn ~8 lần nên knee thấp hơn nhiều, và thứ tự các `-np` có thể khác. Máy không quạt nóng dần: prefill tụt từ ~2.230 xuống ~1.580 t/s giữa các lần đo, nên chỉ so trong cùng một lượt đo. 20 request mỗi mức rate là ít; p95 của 20 giá trị là giá trị thứ 19. Tập văn bản KLD nhỏ (16 chunk × 512 token, văn bản LogiX tự sinh). 30 task tiếng Việt chỉ đủ thấy chênh lệch lớn. Cửa 2 (context dài) chưa đo."}};
+const vn=(x,d=0)=>Number.isFinite(x)?x.toLocaleString("vi-VN",{minimumFractionDigits:d,maximumFractionDigits:d}):"–";
+const chipset=(host,items,cur,on)=>{const el_=$(host);el_.innerHTML=items.map(([k,l])=>`<button type="button" class="chip${k===cur?" on":""}" data-k="${k}">${l}</button>`).join("");
+  el_.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;$$(".chip",el_).forEach(c=>c.classList.toggle("on",c===b));on(b.dataset.k)}};
+
+/* ================= cover ================= */
+(function(){const c4=REF.sweep.curves.find(c=>c.np===4)||REF.sweep.curves[0];
+  const best=REF.sweep.curves.filter(c=>c.knee!=null).sort((a,b)=>b.knee-a.knee||a.np-b.np)[0]||c4;
+  $("#recNp").textContent="-np "+best.np;
+  $("#recKnee").textContent=best.knee!=null?`${vn(best.knee,2)} req/s · p95 TTFT ≤ ${REF.sweep.slo.ttft_p95_s} s`:"không có mức nào dưới SLO";
+  $$("#coverQs .q").forEach(q=>q.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go(q.dataset.go)}}));
+})();
+
+/* ================= setup: RAM tier + memory bar ================= */
+(function(){
+  const TIERS={
+    "8":{tier:"8gb",model:"Qwen3-1.7B",files:"Q4_K_M 1,1 GB · Q8_0 1,8 GB",w:1.83,kvTok:114688,note:"Đề dùng 8B; 1.7B đo cùng cơ chế. Ghi rõ trong REPORT."},
+    "16":{tier:"16gb",model:"Qwen3-8B",files:"Q4_K_M 5,0 GB · Q8_0 8,7 GB",w:4.68,kvTok:147456,note:"Model của đề. Task 3 chạy Q8_0 (8,1 GiB) khi tắt app khác."},
+    "24":{tier:"16gb",model:"Qwen3-8B",files:"Q4_K_M 5,0 GB · Q8_0 8,7 GB",w:4.68,kvTok:147456,note:"Dư chỗ cho -np 8 và KV f16."},
+    "32":{tier:"16gb",model:"Qwen3-8B",files:"Q4_K_M 5,0 GB · Q8_0 8,7 GB",w:4.68,kvTok:147456,note:"Muốn thêm: tải Q8_0 để chạy sweep với cả hai bản."}};
+  let ram=store.get("ram","16"),np=4;
+  chipset("#ramChips",[["8","8 GB"],["16","16 GB"],["24","24 GB"],["32","32 GB+"]],ram,k=>{ram=k;store.set("ram",k);draw()});
+  chipset("#memNp",[["1","1"],["2","2"],["4","4"],["8","8"]],"4",k=>{np=+k;draw()});
+  function draw(){const T=TIERS[ram],R=+ram;
+    $("#tierBox").innerHTML=`<i>model</i><b>${T.model}</b><i>tải</i><span>${T.files}</span><i>lệnh</i><code>python tools/get_models.py --tier ${T.tier}</code><i>ghi chú</i><span>${T.note}</span>`;
+    $("#getTier").textContent="--tier "+T.tier;
+    const kv=np*4096*T.kvTok/2**30, os=Math.min(4.5,R*0.28), rt=0.6, used=T.w+kv+rt+os, gpuCap=R<=16?R*0.75:R*0.8;
+    const pc=x=>Math.max(0,x/R*100).toFixed(1)+"%";
+    $("#memBar").innerHTML=`<span class="w" style="width:${pc(T.w)}">weights ${vn(T.w,1)}</span><span class="k" style="width:${pc(kv)}">KV ${vn(kv,1)}</span><span class="o" style="width:${pc(rt+os)}">OS + app</span><span class="f" style="width:${pc(R-used)}">${R-used>0?"còn "+vn(R-used,1):""}</span>`;
+    const over=used>R||T.w+kv+rt>gpuCap;$("#memBar").classList.toggle("over",over);
+    $("#memNote").innerHTML=(over?`<b style="color:var(--bad)">Không vừa.</b> Giảm -np, dùng KV q8_0 (<code>-ctk q8_0 -ctv q8_0</code>), hoặc model nhỏ hơn. `:"")+
+      `GiB. KV = ${np} slot × 4.096 token × ${vn(T.kvTok/1024)} KiB. ${R<=16?"Trên Mac, GPU chỉ được dùng ~75 % RAM (llama.cpp báo 12.124 MiB trên máy 16 GB).":""}`}
+  draw();
+})();
+
+/* ================= task 1: KV calculator ================= */
+(function(){
+  const CFG=Object.fromEntries(REF.kv.calc.map(r=>[r.config.replace(".json",""),r]));
+  const order=["Qwen3-0.6B","Qwen3-1.7B","Qwen3-4B","Qwen3-8B","Qwen3-14B"].filter(k=>CFG[k]);
+  const BYTES={f16:2,q8_0:34/32,q4_0:18/32};
+  let m=store.get("kvM","Qwen3-8B"),ty="f16";if(!CFG[m]&&m!=="hybrid")m=order[0];
+  chipset("#kvModels",[...order.map(k=>[k,k.replace("Qwen3-","")]),["hybrid","Qwen4-35B-A3B ⚠"]],m,k=>{m=k;store.set("kvM",k);draw()});
+  chipset("#kvType",[["f16","f16"],["q8_0","q8_0"],["q4_0","q4_0"]],ty,k=>{ty=k;draw()});
+  const C=$("#kvCtx");C.oninput=draw;
+  function draw(){const hy=m==="hybrid";$("#kv").classList.toggle("hybrid",hy);
+    if(hy){$("#kvTrapTxt").textContent="Qwen4-35B-A3B là model hybrid: phần lớn layer là Gated DeltaNet (một state cố định mỗi request, không lớn theo context), chỉ vài layer full attention giữ KV. Hàm trong servekit/kv.py từ chối model này thay vì trả một số sai.";
+      $("#kvFormula").innerHTML="";$("#kvRes").innerHTML="";$("#kvCmp").innerHTML="";$("#kvGrid").innerHTML="";return}
+    const r=CFG[m],ctx=Math.round(2**(+C.value)/256)*256,bpt=2*r.layers*r.kv_heads*r.head_dim*BYTES[ty];
+    $("#kvCtxO").textContent=vn(ctx);
+    $("#kvFormula").innerHTML=`<span>2 <em>K,V</em></span>×<span><b>${r.layers}</b> <em>layers</em></span>×<span><b>${r.kv_heads}</b> <em>kv_heads</em></span>×<span><b>${r.head_dim}</b> <em>head_dim</em></span>×<span><b>${ty==="f16"?2:vn(BYTES[ty],3)}</b> <em>byte</em></span>=<span><b>${vn(bpt)}</b> <em>byte/token</em></span>`;
+    const mib=bpt*ctx/2**20;
+    $("#kvRes").innerHTML=`<div class="stat"><b>${vn(bpt/1024,1)}</b><span>KiB mỗi token</span></div><div class="stat"><b>${vn(mib,mib<100?1:0)}</b><span>MiB ở ${vn(ctx)} token</span></div><div class="stat"><b>${vn(mib*4/1024,2)}</b><span>GiB nếu -np 4 × context này</span></div>`;
+    const chk=m==="Qwen3-0.6B"&&ctx===4096?REF.kv.checks.find(c=>c.cache_type===ty):null;
+    $("#kvCmp").innerHTML=chk?`<span>llama-server báo (GV đo, -c 4096)</span><b>${vn(chk.server_mib,2)} MiB</b><span class="ok">lệch ${vn(chk.diff_pct,1)} %</span>`
+      :`<span class="muted">Đặt 0.6B và context 4.096 để xem số server GV đã đo; các cỡ khác: chạy <code>steps/1_kv.py --model …</code></span><span></span><span></span>`;
+    const g=$("#kvGrid");g.style.setProperty("--cols",r.kv_heads*2);
+    g.style.setProperty("--rows",r.layers);
+    g.innerHTML=Array.from({length:r.layers*r.kv_heads*2},(_,i)=>`<i class="${(i%(r.kv_heads*2))>=r.kv_heads?"v":""}"></i>`).join("");
+    $("#kvGridCap").textContent=`${r.layers} layer × (${r.kv_heads} K + ${r.kv_heads} V) = ${r.layers*r.kv_heads*2} vector ${r.head_dim} số, mỗi token`}
+  C.value=12;draw();
+})();
+
+/* ================= task 2: prompt order ================= */
+(function(){
+  const BLK=2971,TQ=61,TIME=16,NOTE=52,Q=45;
+  let lay="A",eng="llama",guessX=null,guessR=null;
+  chipset("#poLayout",[["A","A"],["B","B"],["Br","B + reuse 256"],["T","bỏ đoạn đầu + reuse"]],lay,k=>{lay=k;draw()});
+  chipset("#poEngine",[["llama","llama.cpp · theo slot"],["vllm","vLLM/SGLang · block 64"]],eng,k=>{eng=k;draw()});
+  const seg=(cls,n,lab,tot)=>`<span class="${cls}" style="flex:0 0 ${(n/tot*100).toFixed(2)}%" title="${lab}: ${n} token">${n/tot>.07?lab:""}</span>`;
+  function plan(){ // [prev segments], [now segments with status], recomputed tokens
+    if(lay==="A"){const prev=[["miss",BLK,"system + 18 tool"],["miss",TQ,"giờ + câu hỏi"]];
+      const hit=eng==="llama"?BLK+3:Math.floor(BLK/64)*64;
+      return{prev,now:[["hit",hit,"lấy từ cache"],["miss",BLK+TQ-hit,"tính lại"]],re:BLK+TQ-hit,why:eng==="llama"?"Khối 2.971 token giống hệt lượt trước và đứng đầu: llama.cpp so từ token đầu, khớp tới hết khối.":"Mọi block 64 token của khối cố định có cùng hash chuỗi với lượt trước; chỉ block cuối dở dang và phần giờ + câu hỏi phải tính."}}
+    if(lay==="B"||lay==="Br"){const prev=[["miss",TIME,"giờ"],["miss",BLK,"system + 18 tool"],["miss",Q,"câu hỏi"]];
+      const hit=eng==="llama"?14:0;
+      return{prev,now:[["hit",hit,""],["chg",TIME-hit,"giờ đổi"],["miss",BLK,"tính lại cả khối"],["miss",Q,""]],re:TIME-hit+BLK+Q,
+        why:eng==="llama"?(lay==="Br"?"Server có thử reuse (log: trying to reuse chunks) nhưng vòng lặp chỉ bỏ qua token thừa trong cache, không bỏ qua token mới của prompt: token giây đã đổi chặn mọi khớp phía sau.":"Khớp 14 token đầu (tới chữ số giờ), rồi lệch: mọi token sau phải tính lại."):
+        "Block đầu chứa giờ đã đổi → hash khác → mọi block sau (hash nối chuỗi) cũng khác. Không có --cache-reuse trong vLLM: thứ tự là tất cả."}}
+    const prev=[["miss",NOTE,"ghi chú ca trước"],["miss",BLK,"system + 18 tool"],["miss",Q,"câu hỏi"]];
+    if(eng==="llama")return{prev,now:[["gone",NOTE,"đã bỏ"],["hit",BLK+5,"dịch KV, dùng lại"],["miss",Q-5,""]],re:Q-5,shift:true,
+      why:"Prompt mới = prompt cũ bỏ đi một đoạn. Vòng reuse bỏ qua đoạn thừa trong cache rồi dịch KV của khối 2.971 token lên trước (KV shifting). Đây là việc --cache-reuse sinh ra để làm."};
+    return{prev,now:[["miss",BLK+Q,"tính lại"]],re:BLK+Q,why:"Block đầu của prompt mới khác block đầu cũ → hash chuỗi khác từ đầu. Hash chain chỉ dùng lại prefix giống từ token đầu tiên."}}
+  function draw(){const p=plan(),tp=p.prev.reduce((s,x)=>s+x[1],0),tn=p.now.reduce((s,x)=>s+x[1],0),tot=Math.max(tp,tn);
+    $("#poPrev").innerHTML=p.prev.map(([c,n,l])=>seg("miss",n,l,tot)).join("")+(tp<tot?seg("gone",tot-tp,"",tot):"");
+    $("#poNow").innerHTML=p.now.filter(x=>x[1]>0).map(([c,n,l])=>seg(c,n,l,tot)).join("");
+    $("#poPrevN").textContent=vn(tp)+" token";$("#poNowN").textContent=vn(tn-(p.shift?NOTE:0))+" token";
+    const pp=3018/(REF.po.runs.find(r=>r.variant.startsWith("B·reuse 0")).ttft_ms/1000);
+    $("#poVerdict").innerHTML=`<span class="muted">tính lại</span><b>${vn(p.re)} token</b><span class="muted">ước tính TTFT</span><b>${vn(p.re/pp*1000+40)} ms <span class="muted small">(0.6B ở ${vn(pp)} token/s prefill) · 8B: ~${vn(p.re/85+.3,1)} s</span></b><span class="muted">vì sao</span><span class="small">${p.why}</span>`}
+  draw();
+  chipset("#poGuess",[["2","~2×"],["10","~10×"],["50","~50×"],["500","~500×"]],null,k=>{guessX=k;upd()});
+  const rg=h(`<div class="guess" style="margin-top:.2em"></div>`);$("#poGuess").after(rg);rg.id="poGuessR";
+  chipset("#poGuessR",[["y","reuse cứu được B"],["n","reuse không cứu được"]],null,k=>{guessR=k;upd()});
+  function upd(){$("#poReveal").disabled=!(guessX&&guessR)}
+  $("#poReveal").onclick=()=>{$("#prompt").classList.add("revealed");store.set("poRev",1);fill()};
+  function fill(){const R=REF.po.runs;$("#poTable").innerHTML=R.map(r=>`<tr><td>${r.variant}</td><td><b>${vn(r.ttft_ms)} ms</b></td><td>${vn(r.prompt_n)}</td><td>${vn(r.cache_n)}</td></tr>`).join("")+
+      REF.po.trim.filter(t=>t.req.startsWith("new")).map(t=>`<tr><td>bỏ đoạn đầu · reuse ${t.reuse}</td><td><b>${vn(t.ttft_ms)} ms</b></td><td></td><td>${vn(t.cache_n)}</td></tr>`).join("");
+    const a=R[0].ttft_ms,b=R[1].ttft_ms;
+    $("#poLesson").innerHTML=`B chậm hơn A ${vn(b/a)} lần. GV đoán reuse sẽ cứu được B, và đã sai: nó chỉ cứu khi một đoạn bị <b>bỏ</b> (dòng cuối: ${vn(REF.po.trim.find(t=>t.reuse>0&&t.req.startsWith("new"))?.ttft_ms)} ms). ${guessX?`Bạn đoán ~${guessX}× và "${guessR==="y"?"cứu được":"không cứu được"}".`:""} Với Qwen3-8B trên cùng máy, một lượt B mất ${REF.probe8b.prompt_order_3k.cold_ttft_s.map(x=>vn(x,0)).join("–")} s.`}
+  if(store.get("poRev",0)){$("#prompt").classList.add("revealed");fill()}
+})();
+
+/* ================= task 3: quant gate ================= */
+(function(){
+  const rows=REF.quant.rows,ref=rows.reduce((a,b)=>a.gib>b.gib?a:b);
+  const K=$("#gK"),T=$("#gT"),V=$("#gV");let locked=false;
+  const outs=()=>{$("#gKo").textContent=vn(+K.value,3);$("#gTo").textContent=T.value+" %";$("#gVo").textContent=V.value+" đ"};
+  [K,T,V].forEach(x=>x.oninput=()=>{outs();draw()});
+  $("#gLock").onclick=()=>{locked=true;$("#qGate").classList.add("locked");$("#gLock").disabled=true;draw()};
+  $("#gReset").onclick=()=>{locked=false;$("#qGate").classList.remove("locked");$("#gLock").disabled=false;draw()};
+  const mx={tg:Math.max(...rows.map(r=>r.tg)),pp:Math.max(...rows.map(r=>r.pp))};
+  function draw(){const k=+K.value,t=+T.value,v=+V.value;
+    $("#qTable").innerHTML=rows.map(r=>{const drop=(ref.vi-r.vi)/r.n*100,d1=r.kld<=k&&r.top>=t,d3=drop<=v,ok=d1&&d3;
+      const pf=!locked?`<span class="pf h">?</span>`:`<span class="pf ${ok?"p":"f"}">${ok?"QUA":"TRƯỢT"}</span>${!ok?`<div class="tiny muted">${!d1?"cửa 1":""}${!d1&&!d3?" + ":""}${!d3?"cửa 3":""}</div>`:""}`;
+      return `<tr><td><b>${r.model.replace("Qwen3-0.6B-","")}</b></td><td>${vn(r.gib,2)}</td><td><span class="bar" style="width:${r.tg/mx.tg*3}em"></span>${vn(r.tg,1)}<span class="tiny muted"> ±${vn(r.tg_sd,1)}</span></td><td>${vn(r.pp)}</td><td>${vn(r.kld,4)}</td><td>${vn(r.top,2)} %</td><td>${r.vi}</td><td>${pf}</td></tr>`}).join("");
+    const q4=rows.find(r=>/Q4/.test(r.model)),q8=rows.find(r=>/Q8/.test(r.model));
+    $("#qLesson").innerHTML=!locked?`<b class="k">Vì sao phải chốt trước</b>Nhìn số rồi mới đặt ngưỡng thì ngưỡng luôn vừa với bản bạn đã thích. Đặt ba ngưỡng, bấm <b>Chốt</b>, rồi mới thấy bản nào qua.`
+      :`<b class="k">Đọc bảng</b>Q4_K_M nhanh hơn Q8_0 ${vn((q4.tg/q8.tg-1)*100)} % ở decode, prefill không nhanh hơn. Đổi lại: KLD ×${vn(q4.kld/q8.kld)} và ${q8.vi-q4.vi} câu tiếng Việt. Q8_0 hơn BF16 ${q8.vi-ref.vi} câu: 30 câu không phân biệt nổi chênh ±1.`}
+  outs();draw();
+})();
+
+/* ================= task 4: knee simulator + measured chart ================= */
+(function(){
+  const S=$("#kSim"),CH=$("#kChart");
+  let np=2,loop="open",rate=+$("#kRate").value;
+  chipset("#kNp",[["1","-np 1"],["2","2"],["4","4"],["8","8"]],"2",k=>{np=+k;reset()});
+  chipset("#kLoop",[["open","open-loop"],["closed","closed-loop (8 user)"]],"open",k=>{loop=k;reset()});
+  $("#kRate").oninput=e=>{rate=+e.target.value;$("#kRateO").textContent=vn(rate,2)+"/s";reset()};
+  $("#kReset").onclick=reset;
+  // service model from GV measurements (0.6B Q4_K_M, shared prefix in cache): ITL grows with active slots
+  // calibrated per -np from the measured sweep: highest completed req/s when full (cap) -> time per request with k slots busy
+  const OUT=32,PRE=0.06,CAP={};REF.sweep.curves.forEach(c=>CAP[c.np]=Math.max(...c.pts.map(p=>p.done||0)));
+  const ks=Object.keys(CAP).map(Number).sort((a,b)=>a-b),T=k=>{let lo=ks[0],hi=ks[ks.length-1];for(const x of ks){if(x<=k)lo=x;if(x>=k){hi=x;break}}
+    const t=x=>x/CAP[x];return lo===hi?t(lo):t(lo)+(t(hi)-t(lo))*(k-lo)/(hi-lo)};
+  const itl=k=>Math.max(0.005,(T(k)-PRE)/OUT);
+  let st,raf,last;
+  function reset(){const rnd=rng(22);st={t:0,next:0,q:[],slots:Array(np).fill(null),done:[],id:0,rnd,users:loop==="closed"?8:0,wait:[]};
+    if(loop==="closed")for(let i=0;i<8;i++)st.q.push(newReq());
+    $("#kRateO").textContent=vn(rate,2)+"/s";if(raf)cancelAnimationFrame(raf);last=null;raf=requestAnimationFrame(tick);drawStats()}
+  function newReq(){return{id:st.id++,arr:st.t,start:null,first:null,tok:0,y:0}}
+  function step(dt){st.t+=dt;
+    if(loop==="open"){while(st.next<=st.t){st.q.push({...newReq(),arr:st.next});st.next+=-Math.log(1-st.rnd())/rate}}
+    const act=st.slots.filter(Boolean).length,it=itl(Math.max(1,act));
+    st.slots.forEach((r,i)=>{if(!r)return;const age=st.t-r.start;
+      if(age>=PRE){if(r.first==null)r.first=r.start+PRE;r.tok=Math.min(OUT,(age-PRE)/it)}
+      if(r.tok>=OUT){r.end=st.t;st.done.push(r);st.slots[i]=null;if(loop==="closed")st.q.push(newReq())}});
+    st.slots.forEach((r,i)=>{if(!r&&st.q.length){const n=st.q.shift();n.start=st.t;st.slots[i]=n}})}
+  function tick(ts){if(!$("#knee").classList.contains("on")){raf=requestAnimationFrame(tick);last=ts;return}
+    const dt=last==null?0:Math.min(0.1,(ts-last)/1000)*1.0;last=ts;for(let k=0;k<10;k++)step(dt/10);draw();raf=requestAnimationFrame(tick)}
+  function draw(){S.innerHTML="";const W=640,H=250;
+    el("text",{x:14,y:22,"font-size":12,fill:"var(--ink3)"},S,"hàng chờ");el("text",{x:250,y:22,"font-size":12,fill:"var(--ink3)"},S,`${np} slot (${vn(itl(Math.max(1,st.slots.filter(Boolean).length))*1000)} ms/token lúc này)`);el("text",{x:560,y:22,"font-size":12,fill:"var(--ink3)"},S,"xong");
+    const qn=st.q.length;st.q.slice(0,60).forEach((r,i)=>{const w=st.t-r.arr;el("circle",{cx:220-(i%10)*20,cy:46+Math.floor(i/10)*20,r:7,fill:w>REF.sweep.slo.ttft_p95_s?"var(--bad)":"var(--s1)",opacity:.85},S)});
+    if(qn>60)el("text",{x:24,y:180,"font-size":13,fill:"var(--bad)","font-weight":700},S,`+${qn-60} nữa`);
+    const sh=Math.min(28,190/np);
+    st.slots.forEach((r,i)=>{const y=34+i*(sh+4);el("rect",{x:250,y,width:290,height:sh,rx:5,fill:"var(--board)",stroke:"var(--line)"},S);
+      if(r){el("rect",{x:250,y,width:290*r.tok/OUT,height:sh,rx:5,fill:r.first?"var(--s1)":"var(--s4)",opacity:.8},S)}});
+    const dn=st.done.length;el("text",{x:560,y:60,"font-size":30,"font-weight":800,fill:"var(--ink)"},S,dn);
+    el("text",{x:14,y:H-14,"font-size":12,fill:"var(--ink3)"},S,`t = ${vn(st.t,1)} s · đỏ = đã chờ lâu hơn SLO ${REF.sweep.slo.ttft_p95_s} s`);
+    if(Math.floor(st.t*4)!==draw._k){draw._k=Math.floor(st.t*4);drawStats()}}
+  function drawStats(){const d=st.done.slice(-60),tt=d.map(r=>r.first-r.arr).sort((a,b)=>a-b),p95=tt.length?tt[Math.max(0,Math.ceil(.95*tt.length)-1)]:NaN;
+    const thr=st.t>2?st.done.filter(r=>r.end>st.t-10).length/Math.min(10,st.t):NaN,bad=p95>REF.sweep.slo.ttft_p95_s;
+    $("#kRo").innerHTML=`<div class="stat${bad?" badv":""}"><b>${Number.isFinite(p95)?vn(p95,2)+" s":"–"}</b><span>p95 TTFT (60 request gần nhất)</span></div><div class="stat"><b>${st.q.length}</b><span>đang chờ</span></div><div class="stat"><b>${Number.isFinite(thr)?vn(thr,2):"–"}</b><span>xong / giây</span></div><div class="stat"><b>${vn(itl(np)*1000)} ms</b><span>ITL khi đủ ${np} slot</span></div>`}
+  // measured chart
+  const best=REF.sweep.curves.filter(c=>c.knee!=null).sort((a,b)=>b.knee-a.knee||a.np-b.np)[0]||{};
+  (function(){const W=420,H=300,L=44,R=12,T=14,B=40,cs=REF.sweep.curves,xm=Math.max(...cs.flatMap(c=>c.pts.map(p=>p.rate)))*1.05,ym=Math.max(REF.sweep.slo.ttft_p95_s*2.6,5);
+    const X=r=>L+r/xm*(W-L-R),Y=s=>H-B-Math.min(s,ym)/ym*(H-T-B),col={1:"#94a3b8",2:"#2563eb",4:"var(--s1)",8:"var(--bad)"};
+    for(let v=0;v<=ym;v+=1){el("line",{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:"var(--line)"},CH);el("text",{x:L-6,y:Y(v)+4,"text-anchor":"end","font-size":11,fill:"var(--ink3)"},CH,v+" s")}
+    [...new Set(cs.flatMap(c=>c.pts.map(p=>p.rate)))].sort((a,b)=>a-b).forEach(r=>el("text",{x:X(r),y:H-B+16,"text-anchor":"middle","font-size":10,fill:"var(--ink3)"},CH,vn(r,1)));
+    el("text",{x:(L+W-R)/2,y:H-6,"text-anchor":"middle","font-size":11,fill:"var(--ink2)"},CH,"request/giây đến · vòng rỗng = hàng chờ đang dài ra");
+    el("line",{x1:L,x2:W-R,y1:Y(REF.sweep.slo.ttft_p95_s),y2:Y(REF.sweep.slo.ttft_p95_s),stroke:"var(--bad)","stroke-dasharray":"6 4","stroke-width":1.6},CH);
+    cs.forEach((c,i)=>{const pts=c.pts;el("path",{d:pts.map((p,j)=>(j?"L":"M")+X(p.rate)+","+Y(p.p95)).join(" "),fill:"none",stroke:col[c.np]||"var(--ink2)","stroke-width":c.np===best.np?3.2:2},CH);
+      pts.forEach(p=>el("circle",{cx:X(p.rate),cy:Y(p.p95),r:3.6,fill:p.stable===false?"var(--board)":(col[c.np]||"var(--ink2)"),stroke:col[c.np]||"var(--ink2)","stroke-width":1.6},CH));
+      if(c.knee!=null){const kp=pts.find(p=>p.rate===c.knee);el("circle",{cx:X(kp.rate),cy:Y(kp.p95),r:7.5,fill:"none",stroke:col[c.np],"stroke-width":2},CH)}
+      el("rect",{x:L+8,y:T+4+i*17,width:11,height:11,rx:2,fill:col[c.np]||"var(--ink2)"},CH);
+      el("text",{x:L+24,y:T+14+i*17,"font-size":11,fill:"var(--ink)"},CH,`-np ${c.np} · knee ${c.knee!=null?vn(c.knee,2):"–"}`)})})();
+  boards.find(b=>b.id==="knee")._onShow=()=>{if(!st)reset()};
+  reset();
+})();
+
+/* ================= report ================= */
+(function(){
+  const S=REF.report,keys=Object.keys(S),lab={"Khuyến nghị":"engine + quant + slot + knee + gate","1 · KV calculator":"công thức, ≥ 3 config, đối chiếu server","2 · Thứ tự prompt":"dự đoán trước, TTFT, cache_n","3 · Quant ladder và gate":"ngưỡng trước, bảng, qua/trượt","4 · Knee":"SLO, knee từng -np, giá ITL","Giới hạn":"điều có thể làm số sai"};
+  let cur=keys[0];
+  $("#repSecs").innerHTML=keys.map((k,i)=>`<div class="sec${i?"":" on"}" data-k="${k}"><i>${i?i<5?i:"!":"★"}</i><b>${k}</b><span>${lab[k]||""}</span></div>`).join("");
+  $("#repSecs").onclick=e=>{const s=e.target.closest(".sec");if(!s)return;cur=s.dataset.k;$$("#repSecs .sec").forEach(x=>x.classList.toggle("on",x===s));show_()};
+  function show_(){$("#repEx").innerHTML=esc(S[cur]).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\n/g,"<br>")}
+  show_();
+  $("#repVerify").innerHTML="<span class=\"d\">$ python verify.py   # báo cáo mẫu của GV</span>\n"+esc(REF.verify.trim()).split("\n").filter(l=>/^(PASS|FAIL|INFO)/.test(l)&&!/REPORT · mục (?!Khuyến)/.test(l)||/PASS ·/.test(l)).map(l=>l.replace(/^(PASS|FAIL|INFO)(\s+)(.{0,30}?)\s{2,}(.*)$/,(m,a,b,c,d)=>`${a}  ${c.padEnd(30)} <span class="d">${d.length>34?d.slice(0,33)+"…":d}</span>`)).map(l=>l.replace(/^PASS/,'<span class="g">PASS</span>').replace(/^FAIL/,'<span class="r">FAIL</span>').replace(/^INFO/,'<span class="y">INFO</span>')).join("\n");
+})();
+
+/* ================= faq ================= */
+const SC=`<span class="pill" style="--c:var(--bad);--ct:var(--badt)">sự cố</span>`;
+acc("faqAcc",[
+ [`Port 8792 đang bận ${SC}`,`Một llama-server cũ còn chạy (thường do tắt script bằng cách đóng terminal). macOS/Linux: <code>pkill -f "llama-server.*8792"</code>. Hoặc thêm <code>--port 8795</code> vào lệnh. Ctrl+C trong terminal luôn tắt server đúng cách.`],
+ [`Task 1 không thấy dòng KV ${SC}`,`Ở b12977 dòng <code>llama_kv_cache: size = …</code> chỉ in với <code>-v</code> (script đã bật). Build khác có thể in khác: mở <code>results/logs/kv-*.log</code>, tìm "KV". Nếu llama.cpp in hai lần, lần đầu 0,00 MiB là lượt thử "fit": lấy lần sau.`],
+ [`llama-server thoát ngay khi chạy -np 8 ${SC}`,`Hết bộ nhớ: -np 8 × 4.096 token × 144 KiB = 4,5 GiB KV cho Qwen3-8B, cộng 4,7 GiB weights. Dùng <code>--np 1 2 4</code>, hoặc thêm KV q8_0. Trang "Chuẩn bị máy" tính sẵn cho máy bạn.`],
+ [`Task 2 quá lâu với Qwen3-8B`,`Một lượt B prefill lại 3k token: 32–44 s trên MacBook Air 16 GB. Script báo trước sau lượt đầu. Chạy <code>--turns 10 --variants A:0 B:0 B:256</code> và ghi rõ trong REPORT; cơ chế không đổi.`],
+ [`Sweep báo "hàng chờ đang dài ra"`,`Ở mức đó server xong chậm hơn tốc độ request đến: với 20 request, p95 còn chưa kịp phản ánh. Mức đó không được tính là knee. Đó chính là thông tin bạn cần, không phải lỗi.`],
+ [`p95 răng cưa, mức sau thấp hơn mức trước`,`20 request là ít. Starter dùng cùng một chuỗi đến cho mọi mức để giảm nhiễu; máy không quạt nóng dần cũng làm lệch. Lặp lại mức đáng ngờ, hoặc tăng <code>--n 40</code> nếu còn giờ, và ghi trong "Giới hạn".`],
+ [`Task 3 báo thiếu ngưỡng gate`,`Đúng như thiết kế: điền ba ngưỡng và một câu "why" vào <code>submission/gate.json</code> trước. verify.py so thời điểm sửa file với lúc đo.`],
+ [`KLD báo lỗi hoặc không đọc được ${SC}`,`Base logits phải tính với cùng <code>-c</code> (512) và cùng file văn bản. Dùng đúng file GV phát và <code>--chunks 8</code> (hoặc số chunk GV ghi kèm). Model khác vocab (không phải Qwen3) không dùng chung base logits được.`],
+ [`Model trả lời có &lt;think&gt; dài`,`Qwen3 mặc định có thể "nghĩ". Prompt của starter thêm khối think rỗng để tắt (<code>servekit/prompts.py</code>, NO_THINK). Tự viết prompt thì giữ khối đó, nếu không token output và TTFT sẽ không so được.`],
+ [`Dùng Ollama, MLX hay vLLM được không?`,`Được. Ghi kết quả vào <code>results/*.json</code> theo các trường README liệt kê. Ollama và MLX không trả <code>cache_n</code>: nói trong REPORT bạn biết cache có dùng hay không bằng cách nào.`],
+ [`Windows`,`Dùng bản build sẵn của llama.cpp (Vulkan hoặc CPU), đặt <code>LLAMA_BIN_DIR</code>. Lệnh Python giống hệt; <code>pkill</code> thay bằng <code>taskkill /IM llama-server.exe /F</code>.`],
+ [`Xong sớm thì làm gì?`,`<code>-np 8</code> · <code>--prefix unique</code> (knee rơi xuống đâu khi không có cache?) · <code>--burstiness 0.5</code> · KV q8_0 trong sweep · cửa 2 needle ở 16k/32k · $/1M token tại knee. Không chấm.`]],[0,3]);
+
+/* ================= concept A: two clocks ================= */
+(function(){
+  const M={};REF.quant.rows.forEach(r=>M[r.model.replace("Qwen3-","")]={pp:r.pp,tg:r.tg});
+  const p8=REF.probe8b;M["8B-Q4_K_M (probe)"]={pp:p8.llama_bench.pp512_tok_s[0],tg:p8.sweep_request_warm.tg_tok_s};
+  const keys=Object.keys(M);let m=keys[0];
+  chipset("#ckModel",keys.map(k=>[k,k]),m,k=>{m=k;draw()});
+  ["#ckP","#ckC","#ckO"].forEach(s=>$(s).oninput=draw);
+  function draw(){const P=+$("#ckP").value,c=+$("#ckC").value/100,O=+$("#ckO").value,{pp,tg}=M[m];
+    $("#ckPo").textContent=vn(P);$("#ckCo").textContent=Math.round(c*100)+" %";$("#ckOo").textContent=vn(O);
+    const pre=P*(1-c)/pp,dec=O/tg,tot=pre+dec+.001;
+    $("#ckTl").innerHTML=`<span class="pf" style="flex:0 0 ${pre/tot*100}%">${pre/tot>.12?"prefill "+vn(pre,pre<1?2:1)+" s":""}</span><span class="dc" style="flex:0 0 ${dec/tot*100}%">${dec/tot>.12?"decode "+vn(dec,1)+" s":""}</span>`;
+    $("#ckTtft").textContent="chữ đầu "+vn(pre,2)+" s";$("#ckEnd").textContent="xong "+vn(tot,1)+" s";
+    $("#ckStats").innerHTML=`<div class="stat"><b>${vn(pp)}</b><span>token/s prefill</span></div><div class="stat"><b>${vn(tg,1)}</b><span>token/s decode</span></div><div class="stat"><b>${vn(1000/tg)} ms</b><span>ITL</span></div>`;
+    const q4=M["0.6B-Q4_K_M"],bf=M["0.6B-BF16"];
+    $("#ckNote").innerHTML=`Đổi BF16 → Q4_K_M: decode ${vn(bf.tg,0)} → ${vn(q4.tg,0)} token/s, prefill gần như đứng yên (${vn(bf.pp)} vs ${vn(q4.pp)}). Kéo "trong cache" lên 98 %: chữ đầu gần như biến mất, như layout A ở task 2. Với 8B trên laptop, prefill 3k token mất ~${vn(3032/M["8B-Q4_K_M (probe)"].pp)} s: cache quan trọng hơn quant cho chữ đầu.`}
+  draw();
+})();
+
+/* ================= concept B: decode ceiling ================= */
+(function(){
+  const DEV=[["m4","Apple M4",120],["m4p","M4 Pro",273],["m4m","M4 Max",546],["4060","RTX 4060 Laptop",256],["t4","T4",320],["a10","A10",600],["4090","RTX 4090",1008],["h100","H100 SXM",3350]];
+  const q=Object.fromEntries(REF.quant.rows.map(r=>[r.model,r]));
+  const MOD=[["0.6B Q4_K_M",0.397,q["Qwen3-0.6B-Q4_K_M"]?.tg],["0.6B Q8_0",0.639,q["Qwen3-0.6B-Q8_0"]?.tg],["0.6B BF16",1.198,q["Qwen3-0.6B-BF16"]?.tg],["8B Q4_K_M",5.028,REF.probe8b.sweep_request_warm.tg_tok_s],["8B Q8_0",8.710,null]];
+  let d="m4";chipset("#ceDev",DEV.map(x=>[x[0],x[1]]),d,k=>{d=k;draw()});
+  function draw(){const [,name,bw]=DEV.find(x=>x[0]===d),mx=Math.max(...MOD.map(m=>bw/m[1]));
+    $("#ceBars").innerHTML=MOD.map(([n,gb,got])=>{const cap=bw/gb,meas=d==="m4"&&got;return `<div class="br"><span>${n} <span class="muted tiny">${vn(gb,2)} GB</span></span><div class="track"><i class="cap" style="width:${cap/mx*100}%"></i>${meas?`<i class="got" style="width:${got/mx*100}%"></i>`:""}</div><span><b>≤ ${vn(cap)}</b> t/s${meas?`<br><span class="small">đo ${vn(got)} · ${vn(got/cap*100)} %</span>`:""}</span></div>`}).join("");
+    const e8=bw/5.028;$("#ceBig").innerHTML=`${vn(bw)}<small>GB/s · ${name}</small>`;
+    $("#ceNote").innerHTML=d==="m4"?`Trên M4, số đo đạt 50–70 % trần: phần còn lại là KV, tính toán và overhead. 8B Q4_K_M: trần ~${vn(e8)} t/s, đo ${vn(REF.probe8b.sweep_request_warm.tg_tok_s,1)} t/s, nghĩa là ~${vn(1000/REF.probe8b.sweep_request_warm.tg_tok_s)} ms mỗi token cho một người.`
+      :`Cùng model, ${name} có trần ${vn(bw/120,1)} lần M4 vì băng thông gấp ${vn(bw/120,1)} lần. 8B Q4_K_M: trần ~${vn(e8)} t/s. Batch nhiều người dùng chung một lần đọc weights, nên throughput cả máy có thể vượt trần một người.`}
+  draw();
+})();
+
+/* ================= concept C: slots ================= */
+(function(){
+  const D=REF.slots;let eng="llama",stp="b1";
+  chipset("#slEngine",[["llama","llama.cpp -np 4"],["vllm","vLLM / SGLang"]],eng,k=>{eng=k;draw()});
+  chipset("#slStep",[["s0","1 request"],["b1","4 request cùng lúc"],["b2","4 request đó lần nữa"]],stp,k=>{stp=k;draw()});
+  function draw(){
+    let rows;
+    if(eng==="llama"){
+      if(stp==="s0")rows=[["hit",0,"cold","prefill 3k"],[null,0,"idle","trống"],[null,0,"idle","trống"],[null,0,"idle","trống"]];
+      else if(stp==="b1")rows=D.burst1.map(r=>[r.cache_n>1000?"hit":"cold",r.cache_n,r.cache_n>1000?"hit":"cold",r.cache_n>1000?`dùng lại ${vn(r.cache_n)}`:`tính lại ${vn(r.prompt_n)}`]);
+      else rows=D.burst2.map(r=>["hit",r.cache_n,"hit",`dùng lại ${vn(r.cache_n)}`]);
+    }else{
+      if(stp==="s0")rows=[["hit",0,"cold","prefill 3k, ghi block vào cache chung"],[null,0,"idle","—"],[null,0,"idle","—"],[null,0,"idle","—"]];
+      else rows=[0,1,2,3].map(()=>["hit",2944,"hit","46 block × 64 dùng chung"]);
+    }
+    $("#slSlots").innerHTML=rows.map(([c,n,tag,lab],i)=>`<div class="slot"><b>slot ${i}</b><div class="ctx"><i class="${c==="hit"&&tag!=="cold"?"":c?"cold":"none"}" style="width:${c?((n||3032)/4096*100):0}%"></i></div><span class="tag ${tag}">${lab}</span></div>`).join("");
+    $("#slCap").innerHTML=eng==="llama"?`Mỗi thanh = context của một slot (16.384 ÷ 4 = 4.096 token). ${stp==="b1"?"Chỉ slot đang giữ prefix dùng lại được; ba slot kia tính lại cả 3k token, cùng lúc, nên chậm hơn cả lúc chạy một mình.":stp==="b2"?"Mỗi slot giờ đã giữ prompt của chính nó: cả bốn đều dùng lại.":"Request đầu đi vào một slot; ba slot còn lại trống."}`
+      :`vLLM/SGLang: KV nằm trong một pool chung chia theo block (vLLM v0.34: 64 token). Block có cùng hash chuỗi là dùng lại được cho mọi request. Đây là mô tả cơ chế, không phải số đo.`;
+  }
+  $("#slTable").innerHTML=`<tr><th style="text-align:left">lượt</th><th style="text-align:right">TTFT</th><th style="text-align:right">cache_n</th></tr>`+
+    [["1 request",[D.first]],["4 cùng lúc",D.burst1],["4 lần nữa",D.burst2]].map(([n,a])=>a.map((r,i)=>`<tr><td>${i?"":n}</td><td style="text-align:right"><b>${vn(r.ttft_s,2)} s</b></td><td style="text-align:right">${vn(r.cache_n)}</td></tr>`).join("")).join("");
+  $$("#slTable td,#slTable th").forEach(c=>{c.style.padding=".22em .5em";c.style.borderBottom="1px solid var(--line)"});
+  draw();
+})();
+
+/* ================= search ================= */
+const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").toLowerCase();
+const plain=b=>{const c=b.cloneNode(true);c.querySelectorAll("style,script,svg").forEach(x=>x.remove());return c.textContent.replace(/\s+/g," ")};
+const IDX=boards.map((b,i)=>{const raw=plain(b);return{i,t:b.dataset.title,g:b.dataset.group,c:b.dataset.sec,raw,x:norm(b.dataset.title+" "+raw)}});
+function openSearch(){$("#search").classList.add("on");$("#q").value="";runQ();$("#q").focus()}
+function closeSearch(){$("#search").classList.remove("on");$("#q").blur()}
+let qsel=0;
+function runQ(){const q=norm($("#q").value.trim()),ul=$("#qres");ul.innerHTML="";const words=q.split(/\s+/).filter(Boolean);
+  const res=IDX.map(d=>{let sc=0;for(const w of words){if(norm(d.t).includes(w))sc+=5;const k=d.x.split(w).length-1;if(!k)return null;sc+=Math.min(k,5)}return{d,sc}}).filter(Boolean).sort((a,b)=>b.sc-a.sc).slice(0,9);
+  res.forEach(({d},j)=>{let snip="";if(words.length){const k=d.x.indexOf(words[0]);const raw=d.raw;snip=k>=0?"…"+raw.substr(Math.max(0,k-30),90)+"…":""}
+    const li=h(`<li><i style="background:var(--${d.c})"></i><b>${d.g} · ${d.t}</b><span></span></li>`);$("span",li).textContent=snip||" ";li.onclick=()=>{closeSearch();show(d.i)};ul.appendChild(li)});
+  qsel=0;$$("li",ul).forEach((l,j)=>l.classList.toggle("sel",j===0))}
+$("#q").addEventListener("input",runQ);
+$("#q").addEventListener("keydown",e=>{const ls=$$("#qres li");if(e.key==="Escape")closeSearch();else if(e.key==="ArrowDown"){e.preventDefault();qsel=Math.min(ls.length-1,qsel+1)}else if(e.key==="ArrowUp"){e.preventDefault();qsel=Math.max(0,qsel-1)}else if(e.key==="Enter"&&ls[qsel]){ls[qsel].click()}ls.forEach((l,j)=>l.classList.toggle("sel",j===qsel))});
+$("#search").addEventListener("click",e=>{if(e.target.id==="search")closeSearch()});
+$("#openSearch").onclick=openSearch;
+
+/* ================= start ================= */
+const startId=location.hash.slice(1);const si=boards.findIndex(b=>b.id===startId);
+show(si>=0?si:0,false);
+window.addEventListener("hashchange",()=>{const i=boards.findIndex(b=>b.id===location.hash.slice(1));if(i>=0&&i!==cur)show(i,false)});
+window.__n22guide={boards:boards.length,show};
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+# Không cần gói nào: servekit, steps/, verify.py và tools/ chỉ dùng thư viện chuẩn của Python ≥ 3.11.
+# pytest chỉ để chạy tests/ (tuỳ chọn):
+pytest>=8

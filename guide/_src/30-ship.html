@@ -1,0 +1,45 @@
+
+<!-- ======================= NỘP ======================= -->
+<section class="board" id="report" data-sec="s6" data-group="Nộp" data-title="Từ số đo tới khuyến nghị" style="--c:var(--s6);--ct:var(--s6t)">
+  <style>
+    #report .secs{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*.35)}
+    #report .sec{display:grid;grid-template-columns:calc(var(--u)*2.6) 1fr;gap:.2em .9em;align-items:center;border-radius:calc(var(--u)*.6);padding:.4em .7em;cursor:pointer;border:1px solid transparent}
+    #report .sec:hover,#report .sec.on{border-color:var(--c);background:var(--ct)}
+    #report .sec i{grid-row:span 2;font-style:normal;display:grid;place-items:center;width:calc(var(--u)*2.4);height:calc(var(--u)*2.4);border-radius:.4em;background:var(--tint2);font:800 calc(var(--u)*1)/1 var(--f-mono);color:var(--c)}
+    #report .sec b{font-family:var(--f-display)}
+    #report .sec span{color:var(--ink3);font-size:.86em;line-height:1.3}
+    #report .ex{border-left:calc(var(--u)*.3) solid var(--c);background:var(--board);border-radius:0 .6em .6em 0;padding:.6em 1em;font-size:calc(var(--u)*1.04);line-height:1.45;color:var(--ink2);flex:1;min-height:0;overflow:auto}
+    #report .ex b{color:var(--ink)}
+    #report .term{font-size:calc(var(--u)*.86);padding-right:calc(var(--u)*1.2);line-height:1.36;flex:1;min-height:0;overflow:auto}
+    #report .rub{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*.6)}
+    #report .rub div{border-top:calc(var(--u)*.25) solid var(--c);padding-top:.35em;font-size:calc(var(--u)*1.02);color:var(--ink2);line-height:1.35}
+    #report .rub b{display:block;color:var(--ink);font-family:var(--f-display)}
+  </style>
+  <div class="head"><div><div class="kick"><b>5</b>Nộp · 12:45–13:00</div><h2>Một khuyến nghị có số, và một mục "Giới hạn" nói thật</h2>
+    <p class="lede"><code>submission/REPORT.md</code> đã có khung sáu mục. Bấm từng mục để xem một câu mẫu GV viết từ chính số đo của mình (Qwen3-0.6B).</p></div></div>
+  <div class="body c12">
+    <div class="col">
+      <div class="secs" id="repSecs"></div>
+      <div class="ex" id="repEx"></div>
+    </div>
+    <div class="col">
+<pre class="term nocopy" id="repVerify"></pre>
+      <div class="rub">
+        <div><b>Tái lập</b>lặp ≥ 3, ghi máy, engine, cờ</div>
+        <div><b>Dự đoán trước</b>prompt order, ngưỡng gate, SLO</div>
+        <div><b>Đọc đúng</b>cache_n, KLD, knee ổn định</div>
+        <div><b>Tôn trọng gate</b>không ship bản trượt</div>
+        <div><b>Giá của slot</b>knee đổi lấy ITL</div>
+        <div><b>Giới hạn</b>nói điều có thể làm số sai</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Không chấm máy ai nhanh hơn: nói rõ giới hạn thì không bị trừ; số lệch <code>results/</code> thì trừ nặng.</span><button class="next" data-go="faq" type="button">Khi có sự cố →</button></div>
+</section>
+
+<section class="board" id="faq" data-sec="s7" data-group="Nộp" data-title="Sự cố hay gặp" style="--c:var(--s7);--ct:var(--s7t)">
+  <style>#faq .acc{columns:2;column-gap:calc(var(--u)*2.4);font-size:calc(var(--u)*1.12)}#faq .acc details{break-inside:avoid}</style>
+  <div class="head"><div><div class="kick"><b>?</b>Hỏi đáp</div><h2>Sự cố hay gặp, và việc nên làm</h2></div></div>
+  <div class="body" style="overflow:auto"><div class="acc" id="faqAcc"></div></div>
+  <div class="foot"><span>Không có ở đây: hỏi TA, kèm dòng lỗi cuối của <code>results/logs/*.log</code>.</span><button class="next" data-go="clocks" type="button">Hiểu thêm →</button></div>
+</section>

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 380" width="1000" height="380" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="14">
+<rect x=".5" y=".5" width="999" height="379" rx="14" fill="#fdfcf9" stroke="#dad6cc"/>
+<text x="28" y="40" font-size="19" font-weight="700" fill="#16171b">Task 3 · Quant làm decode nhanh lên, không làm prefill nhanh lên, và có giá</text>
+<text x="28" y="63" font-size="14" fill="#41454d">Qwen3-0.6B · llama-bench ×3 (thanh = ±1 độ lệch chuẩn) · KLD 16 chunk × 512 token · 30 task LogiX tiếng Việt, greedy.</text>
+<rect x="28" y="86" width="222" height="236" rx="12" fill="#efede7"/>
+<text x="42.0" y="110.0" font-size="14" fill="#16171b" font-weight="700" text-anchor="start" >decode t/s</text>
+<rect x="50" y="157.8" width="46" height="132.2" rx="5" fill="#b4232f" opacity=".85"/>
+<text x="73.0" y="151.8" font-size="13" fill="#16171b" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >141</text>
+<line x1="73" x2="73" y1="147.5" y2="168.2" stroke="#16171b" stroke-width="1.5"/>
+<text x="73.0" y="308.0" font-size="11" fill="#41454d" font-weight="600" text-anchor="middle" >Q4_K_M</text>
+<rect x="114" y="193.5" width="46" height="96.5" rx="5" fill="#16794a" opacity=".85"/>
+<text x="137.0" y="187.5" font-size="13" fill="#16171b" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >103</text>
+<line x1="137" x2="137" y1="191.6" y2="195.4" stroke="#16171b" stroke-width="1.5"/>
+<text x="137.0" y="308.0" font-size="11" fill="#41454d" font-weight="600" text-anchor="middle" >Q8_0</text>
+<rect x="178" y="226.6" width="46" height="63.4" rx="5" fill="#16794a" opacity=".85"/>
+<text x="201.0" y="220.6" font-size="13" fill="#16171b" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >68</text>
+<line x1="201" x2="201" y1="225.8" y2="227.5" stroke="#16171b" stroke-width="1.5"/>
+<text x="201.0" y="308.0" font-size="11" fill="#41454d" font-weight="600" text-anchor="middle" >BF16</text>
+<rect x="264" y="86" width="222" height="236" rx="12" fill="#efede7"/>
+<text x="278.0" y="110.0" font-size="14" fill="#16171b" font-weight="700" text-anchor="start" >prefill t/s</text>
+<rect x="286" y="182.0" width="46" height="108.0" rx="5" fill="#b4232f" opacity=".85"/>
+<text x="309.0" y="176.0" font-size="13" fill="#16171b" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >1584</text>
+<text x="309.0" y="308.0" font-size="11" fill="#41454d" font-weight="600" text-anchor="middle" >Q4_K_M</text>
+<rect x="350" y="160.6" width="46" height="129.4" rx="5" fill="#16794a" opacity=".85"/>
+<text x="373.0" y="154.6" font-size="13" fill="#16171b" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >1897</text>
+<text x="373.0" y="308.0" font-size="11" fill="#41454d" font-weight="600" text-anchor="middle" >Q8_0</text>
+<rect x="414" y="185.1" width="46" height="104.9" rx="5" fill="#16794a" opacity=".85"/>
+<text x="437.0" y="179.1" font-size="13" fill="#16171b" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >1538</text>
+<text x="437.0" y="308.0" font-size="11" fill="#41454d" font-weight="600" text-anchor="middle" >BF16</text>
+<rect x="500" y="86" width="222" height="236" rx="12" fill="#efede7"/>
+<text x="514.0" y="110.0" font-size="14" fill="#16171b" font-weight="700" text-anchor="start" >trùng token đầu %</text>
+<rect x="522" y="162.5" width="46" height="127.5" rx="5" fill="#b4232f" opacity=".85"/>
+<text x="545.0" y="156.5" font-size="13" fill="#16171b" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >84.97</text>
+<text x="545.0" y="308.0" font-size="11" fill="#41454d" font-weight="600" text-anchor="middle" >Q4_K_M</text>
+<rect x="586" y="142.9" width="46" height="147.1" rx="5" fill="#16794a" opacity=".85"/>
+<text x="609.0" y="136.9" font-size="13" fill="#16171b" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >98.04</text>
+<text x="609.0" y="308.0" font-size="11" fill="#41454d" font-weight="600" text-anchor="middle" >Q8_0</text>
+<rect x="650" y="140.1" width="46" height="149.9" rx="5" fill="#16794a" opacity=".85"/>
+<text x="673.0" y="134.1" font-size="13" fill="#16171b" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >99.95</text>
+<text x="673.0" y="308.0" font-size="11" fill="#41454d" font-weight="600" text-anchor="middle" >BF16</text>
+<line x1="514" x2="712" y1="162.5" y2="162.5" stroke="#b4232f" stroke-dasharray="5 4" stroke-width="1.6"/>
+<line x1="652" x2="670" y1="105" y2="105" stroke="#b4232f" stroke-dasharray="4 3" stroke-width="1.6"/>
+<text x="708.0" y="109.0" font-size="11" fill="#b4232f" font-weight="700" text-anchor="end" >ngưỡng</text>
+<rect x="736" y="86" width="222" height="236" rx="12" fill="#efede7"/>
+<text x="750.0" y="110.0" font-size="14" fill="#16171b" font-weight="700" text-anchor="start" >đúng / 30 task VN</text>
+<rect x="758" y="210.0" width="46" height="80.0" rx="5" fill="#b4232f" opacity=".85"/>
+<text x="781.0" y="204.0" font-size="13" fill="#16171b" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >16</text>
+<text x="781.0" y="308.0" font-size="11" fill="#41454d" font-weight="600" text-anchor="middle" >Q4_K_M</text>
+<rect x="822" y="175.0" width="46" height="115.0" rx="5" fill="#16794a" opacity=".85"/>
+<text x="845.0" y="169.0" font-size="13" fill="#16171b" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >23</text>
+<text x="845.0" y="308.0" font-size="11" fill="#41454d" font-weight="600" text-anchor="middle" >Q8_0</text>
+<rect x="886" y="180.0" width="46" height="110.0" rx="5" fill="#16794a" opacity=".85"/>
+<text x="909.0" y="174.0" font-size="13" fill="#16171b" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" >22</text>
+<text x="909.0" y="308.0" font-size="11" fill="#41454d" font-weight="600" text-anchor="middle" >BF16</text>
+<line x1="750" x2="948" y1="187.5" y2="187.5" stroke="#b4232f" stroke-dasharray="5 4" stroke-width="1.6"/>
+<line x1="888" x2="906" y1="105" y2="105" stroke="#b4232f" stroke-dasharray="4 3" stroke-width="1.6"/>
+<text x="944.0" y="109.0" font-size="11" fill="#b4232f" font-weight="700" text-anchor="end" >ngưỡng</text>
+<rect x="28" y="334" width="12" height="12" rx="3" fill="#16794a"/>
+<text x="46.0" y="345.0" font-size="12" fill="#41454d" font-weight="400" text-anchor="start" >qua gate</text>
+<rect x="116" y="334" width="12" height="12" rx="3" fill="#b4232f"/>
+<text x="134.0" y="345.0" font-size="12" fill="#41454d" font-weight="400" text-anchor="start" >trượt gate (ngưỡng ghi trước khi đo: KLD ≤ 0.1, top-1 ≥ 85 %, tụt ≤ 5 điểm % so với BF16)</text>
+<text x="28" y="364" font-size="12" fill="#6b7079" font-style="italic">reference/m4air16-qwen3-0.6b/quant.json · Q4_K_M nhanh hơn Q8_0 37 % ở decode, trượt cửa 1 (84,98 % &lt; 85 %) và cửa 3 (16 vs 22 câu).</text>
+</svg>

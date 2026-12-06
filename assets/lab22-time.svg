@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 300" width="1000" height="300" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="14">
+<rect x=".5" y=".5" width="999" height="299" rx="14" fill="#fdfcf9" stroke="#dad6cc"/>
+<text x="28" y="40" font-size="19" font-weight="700" fill="#16171b">Qwen3-8B trên MacBook Air 16 GB: thời gian ước tính từ số đo thật</text>
+<text x="28" y="63" font-size="14" fill="#41454d">Khung nét đứt = phút outline cho task; thanh = ước tính. Prefill 8B đo được 68–93 t/s (máy đã nóng), decode 12,8–13,6 t/s.</text>
+<text x="28.0" y="108.0" font-size="13" fill="#16171b" font-weight="700" text-anchor="start" >1 · KV</text>
+<rect x="340" y="94" width="192.0" height="22" rx="5" fill="none" stroke="#6b7079" stroke-dasharray="4 3"/>
+<rect x="340" y="98" width="28.8" height="14" rx="4" fill="#16794a" opacity=".85"/>
+<text x="542.0" y="110.0" font-size="12" fill="#41454d" font-weight="400" text-anchor="start" >~3′ / 20′ · 1 lần khởi động server -v, không prefill</text>
+<text x="28.0" y="146.0" font-size="13" fill="#16171b" font-weight="700" text-anchor="start" >2 · Prompt (20 lượt, A + B + B256)</text>
+<rect x="340" y="132" width="240.0" height="22" rx="5" fill="none" stroke="#6b7079" stroke-dasharray="4 3"/>
+<rect x="340" y="136" width="220.8" height="14" rx="4" fill="#b45309" opacity=".85"/>
+<text x="590.0" y="148.0" font-size="12" fill="#b45309" font-weight="600" text-anchor="start" >~23′ / 25′ · mỗi lượt B: prefill lại 3k token, 32–44 s · sát giờ</text>
+<text x="28.0" y="184.0" font-size="13" fill="#16171b" font-weight="700" text-anchor="start" >2 · Prompt (10 lượt, A + B)</text>
+<rect x="340" y="170" width="240.0" height="22" rx="5" fill="none" stroke="#6b7079" stroke-dasharray="4 3"/>
+<rect x="340" y="174" width="62.4" height="14" rx="4" fill="#16794a" opacity=".85"/>
+<text x="590.0" y="186.0" font-size="12" fill="#41454d" font-weight="400" text-anchor="start" >~6.5′ / 25′ · cách khớp giờ: ghi rõ trong REPORT</text>
+<text x="28.0" y="222.0" font-size="13" fill="#16171b" font-weight="700" text-anchor="start" >3 · Quant (Q4_K_M + Q8_0)</text>
+<rect x="340" y="208" width="336.0" height="22" rx="5" fill="none" stroke="#6b7079" stroke-dasharray="4 3"/>
+<rect x="340" y="212" width="105.6" height="14" rx="4" fill="#16794a" opacity=".85"/>
+<text x="686.0" y="224.0" font-size="12" fill="#41454d" font-weight="400" text-anchor="start" >~11′ / 35′ · llama-bench ×5, KLD 8 chunk, 30 task</text>
+<text x="28.0" y="260.0" font-size="13" fill="#16171b" font-weight="700" text-anchor="start" >4 · Sweep -np 1 2 4</text>
+<rect x="340" y="246" width="240.0" height="22" rx="5" fill="none" stroke="#6b7079" stroke-dasharray="4 3"/>
+<rect x="340" y="250" width="153.6" height="14" rx="4" fill="#16794a" opacity=".85"/>
+<text x="590.0" y="262.0" font-size="12" fill="#41454d" font-weight="400" text-anchor="start" >~16′ / 25′ · + -np 8 nếu còn giờ: ~10 phút</text>
+<text x="28" y="284" font-size="12" fill="#6b7079" font-style="italic">reference/m4air16-qwen3-8b-probe.json · ước tính, không phải lượt chạy trọn. Laptop có quạt hoặc GPU rời sẽ nhanh hơn.</text>
+</svg>

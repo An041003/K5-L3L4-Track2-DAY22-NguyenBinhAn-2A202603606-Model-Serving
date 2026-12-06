@@ -1,0 +1,107 @@
+
+<!-- ======================= BẮT ĐẦU ======================= -->
+<section class="board cover" id="start" data-sec="s4" data-group="Bắt đầu" data-title="Mục tiêu của lab" style="--c:var(--s4);--ct:var(--s4t)">
+  <style>
+    .cover .hero{display:grid;grid-template-columns:1.12fr 1fr;gap:calc(var(--u)*2.6);flex:1;min-height:0}
+    .cover h1{font:800 calc(var(--u)*3.15)/1.08 var(--f-display);letter-spacing:-.02em;margin:calc(var(--u)*.5) 0 calc(var(--u)*1)}
+    .cover h1 em{font-style:normal;color:var(--s4)}
+    .cover .one{font-size:calc(var(--u)*1.38);line-height:1.45;color:var(--ink2);margin:0 0 calc(var(--u)*1.1)}
+    .cover .one b{color:var(--ink)}
+    .cover .q4{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*.8)}
+    .cover .q{position:relative;border-radius:calc(var(--u)*.8);padding:calc(var(--u)*1) calc(var(--u)*1.05) calc(var(--u)*.9);background:var(--qt);cursor:pointer;border:1px solid transparent;transition:transform .15s,border-color .15s;display:flex;flex-direction:column;gap:.3em}
+    .cover .q:hover,.cover .q:focus-visible{border-color:var(--qc);transform:translateY(calc(var(--u)*-.18))}
+    .cover .q b{display:flex;justify-content:space-between;font:700 calc(var(--u)*.88)/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--qc)}
+    .cover .q span{font:700 calc(var(--u)*1.42)/1.15 var(--f-display)}
+    .cover .q small{color:var(--ink2);font-size:calc(var(--u)*1.02);line-height:1.35}
+    .cover .q svg{height:calc(var(--u)*3.4);width:100%;margin-top:auto}
+    .cover .card.rec{border:2px solid var(--s4);border-radius:calc(var(--u)*1);padding:calc(var(--u)*1.2) calc(var(--u)*1.4);display:flex;flex-direction:column;gap:calc(var(--u)*.7);background:var(--board)}
+    .cover .rec .row{display:grid;grid-template-columns:calc(var(--u)*10.5) 1fr;gap:.8em;align-items:baseline;font-size:calc(var(--u)*1.2);border-bottom:1px dashed var(--line);padding-bottom:.35em}
+    .cover .rec .row:last-of-type{border-bottom:0}
+    .cover .rec .row i{font-style:normal;color:var(--ink3);font-size:.86em}
+    .cover .rec .row b{font-family:var(--f-display)}
+    .cover .rec .stamp{align-self:flex-start;font:800 calc(var(--u)*1.05)/1 var(--f-mono);letter-spacing:.12em;color:var(--ok);border:2px solid var(--ok);border-radius:.35em;padding:.35em .6em;transform:rotate(-2deg)}
+    .cover .meta{display:flex;flex-wrap:wrap;gap:calc(var(--u)*.5);margin-bottom:calc(var(--u)*1)}
+  </style>
+  <div class="hero">
+    <div style="display:flex;flex-direction:column;min-height:0">
+      <div class="lbl">LAB 22 · Track 2 · Model Serving &amp; Inference · nhóm 1–3 người</div>
+      <h1>Trên laptop của bạn, <em>engine + quant + số slot</em> nào phục vụ Trợ lý Vận hành tốt nhất dưới SLO?</h1>
+      <p class="one"><b>Đo bốn thứ trên chính máy bạn, rồi viết một khuyến nghị có số.</b> Không có đáp án đúng chung cho cả lớp: mỗi máy cho một knee khác nhau. Kết quả nào cũng được, miễn đo trung thực và người khác chạy lại ra gần như vậy.</p>
+      <div class="meta">
+        <span class="pill">11:00–12:45 · nộp tới 13:00</span><span class="pill">laptop, không cần GPU rời</span><span class="pill">llama.cpp mặc định · engine khác được</span><span class="pill">Python stdlib, không pip</span>
+      </div>
+      <div class="q4" id="coverQs">
+        <div class="q" tabindex="0" data-go="kv" style="--qc:var(--s3);--qt:var(--s3t)"><b><span>1 · KV</span><span>20′</span></b><span>Mỗi token tốn bao nhiêu byte?</span><small>Tính từ config.json, đối chiếu số llama-server cấp phát.</small>
+          <svg viewBox="0 0 120 34" aria-hidden="true"><g fill="var(--s3)">
+            <rect x="2" y="20" width="10" height="12" rx="2" opacity=".35"/><rect x="16" y="16" width="10" height="16" rx="2" opacity=".5"/><rect x="30" y="12" width="10" height="20" rx="2" opacity=".65"/><rect x="44" y="8" width="10" height="24" rx="2" opacity=".8"/><rect x="58" y="4" width="10" height="28" rx="2"/></g>
+            <text x="76" y="24" font-size="11" fill="var(--ink2)" font-family="ui-monospace,monospace">448 MiB</text></svg></div>
+        <div class="q" tabindex="0" data-go="prompt" style="--qc:var(--s2);--qt:var(--s2t)"><b><span>2 · Prompt</span><span>25′</span></b><span>Đặt giờ ở đầu thì mất gì?</span><small>Cùng token, khác thứ tự, đo TTFT 20 lượt.</small>
+          <svg viewBox="0 0 120 34" aria-hidden="true"><rect x="2" y="4" width="84" height="10" rx="2" fill="var(--ok)" opacity=".75"/><rect x="88" y="4" width="14" height="10" rx="2" fill="var(--s2)"/>
+            <rect x="2" y="20" width="12" height="10" rx="2" fill="var(--bad)"/><rect x="16" y="20" width="84" height="10" rx="2" fill="var(--s2)" opacity=".55"/></svg></div>
+        <div class="q" tabindex="0" data-go="quant" style="--qc:var(--s5);--qt:var(--s5t)"><b><span>3 · Quant</span><span>35′</span></b><span>Nhanh hơn bao nhiêu, mất gì?</span><small>Q4_K_M vs Q8_0: tốc độ, KLD, 30 task tiếng Việt, gate.</small>
+          <svg viewBox="0 0 120 34" aria-hidden="true"><path d="M4 30 L30 22 L58 12 L86 8 L114 6" fill="none" stroke="var(--s5)" stroke-width="2.4"/><g fill="var(--s5)"><circle cx="30" cy="22" r="3"/><circle cx="58" cy="12" r="3"/><circle cx="86" cy="8" r="3"/></g><path d="M8 17h106" stroke="var(--bad)" stroke-dasharray="3 3"/></svg></div>
+        <div class="q" tabindex="0" data-go="knee" style="--qc:var(--s1);--qt:var(--s1t)"><b><span>4 · Knee</span><span>25′</span></b><span>Bao nhiêu request/s thì vỡ SLO?</span><small>Tải open-loop, -np 1/2/4/8, p95 TTFT theo rate.</small>
+          <svg viewBox="0 0 120 34" aria-hidden="true"><path d="M4 30 C40 30, 62 28, 76 22 S 94 4, 104 2" fill="none" stroke="var(--s1)" stroke-width="2.4"/><path d="M4 16h112" stroke="var(--bad)" stroke-dasharray="3 3"/><circle cx="82" cy="16" r="4" fill="none" stroke="var(--ink)" stroke-width="1.6"/></svg></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:calc(var(--u)*1);min-height:0">
+      <span class="lbl" style="color:var(--ink3)">Thứ bạn nộp lúc 12:45 trông như thế này</span>
+      <div class="card rec">
+        <span class="stamp">QUA GATE</span>
+        <div class="row"><i>Engine</i><b>llama.cpp b12977 · llama-server</b></div>
+        <div class="row"><i>Bản quant</i><b>Qwen3-0.6B-Q8_0</b> <span class="muted small">(Q4_K_M nhanh hơn 37 % ở decode nhưng trượt gate)</span></div>
+        <div class="row"><i>Số slot</i><b id="recNp">-np 2</b></div>
+        <div class="row"><i>Knee dưới SLO</i><b id="recKnee">…</b></div>
+        <div class="row"><i>Prompt</i><b>phần cố định ở đầu</b> <span class="muted small">TTFT 70 ms thay vì 3.528 ms</span></div>
+        <div class="row"><i>Giới hạn</i><span class="small">model 0,6B, 30 task, một máy; số ở đây là minh hoạ</span></div>
+      </div>
+      <p class="toy">Mọi số trên thẻ là số GV đo thật trên MacBook Air M4 16 GB với Qwen3-0.6B (model nhỏ để thử nhanh). Đề bài dùng Qwen3-8B: số của bạn sẽ khác, và phải khác.</p>
+      <div class="callout"><b class="k">Một quy tắc</b>Số của bạn chỉ so với chính máy bạn, cùng điều kiện, trước và sau. Không so laptop của bạn với laptop của bạn bên cạnh.</div>
+    </div>
+  </div>
+  <div class="foot"><span><kbd>→</kbd> trang sau · <kbd>/</kbd> tìm lệnh · <kbd>D</kbd> nền tối</span><button class="next" data-go="setup" type="button">Chuẩn bị máy →</button></div>
+</section>
+
+<section class="board" id="setup" data-sec="s0" data-group="Bắt đầu" data-title="Chuẩn bị máy (tối hôm trước)" style="--c:var(--s0);--ct:var(--s0t)">
+  <style>
+    #setup .ram{display:flex;gap:calc(var(--u)*.5);flex-wrap:wrap}
+    #setup .mem{display:flex;height:calc(var(--u)*3.2);border-radius:calc(var(--u)*.6);overflow:hidden;border:2px solid var(--line);position:relative}
+    #setup .mem span{display:flex;align-items:center;justify-content:center;font:700 calc(var(--u)*.92)/1.1 var(--f-mono);color:#fff;white-space:nowrap;overflow:hidden;transition:width .35s;text-align:center}
+    #setup .mem .w{background:var(--s4)}#setup .mem .k{background:var(--s3)}#setup .mem .o{background:var(--ink3)}#setup .mem .f{background:transparent;color:var(--ink3)}
+    #setup .mem.over{border-color:var(--bad)}
+    #setup .tier{display:grid;grid-template-columns:auto 1fr;gap:.25em 1em;font-size:calc(var(--u)*1.18)}
+    #setup .tier i{font-style:normal;color:var(--ink3)}
+    #setup .npchips .chip{min-width:3.2em;text-align:center}
+  </style>
+  <div class="head"><div><div class="kick"><b>0</b>Trước buổi lab · không tính vào 105′</div><h2>Tải model tối hôm trước, chạy thử một lệnh, rồi ngủ</h2>
+    <p class="lede">Tải 5–14 GB trong giờ nghỉ là cách chắc chắn nhất để mất 30 phút đầu lab. Chọn RAM của máy để xem nên tải gì và -np 8 có vừa không.</p></div></div>
+  <div class="body c21">
+    <div class="col">
+      <span class="lbl">Máy của bạn có bao nhiêu RAM (hoặc VRAM)?</span>
+      <div class="chips ram" id="ramChips"></div>
+      <div class="card tint" style="display:flex;flex-direction:column;gap:calc(var(--u)*.7)">
+        <div class="tier" id="tierBox"></div>
+        <div style="display:flex;gap:1em;align-items:center;font-size:calc(var(--u)*1.05)"><span class="muted">Bộ nhớ khi chạy task 4 với</span><div class="chips npchips" id="memNp"></div></div>
+        <div class="mem" id="memBar"></div>
+        <div class="small muted" id="memNote"></div>
+      </div>
+      <div class="callout warn"><b class="k">Base logits cho cửa 1 (KLD)</b>GV tính sẵn từ bản BF16 (laptop 16 GB không chạy nổi) trên 8 chunk × 512 token của <code>kld_text.txt</code>. ~620 MB, do vocab 151.936 token quyết định, không do cỡ model.</div>
+    </div>
+    <div class="col">
+      <span class="lbl">Ba lệnh</span>
+<pre class="term"><span class="d"># 1 · llama.cpp (pin đã kiểm: b12977)</span>
+brew install llama.cpp          <span class="d"># macOS</span>
+<span class="d"># Linux/Windows: tải bản build sẵn ở github.com/ggml-org/llama.cpp/releases</span>
+<span class="d">#   rồi export LLAMA_BIN_DIR=&lt;thư mục có llama-server&gt;</span>
+
+<span class="d"># 2 · model (kiểm sha256, tiếp tục được nếu đứt mạng)</span>
+python tools/get_models.py <span id="getTier" class="y">--tier 16gb</span>
+
+<span class="d"># 3 · chạy thử: không cần model, không cần mạng</span>
+python -m pytest -q tests && python steps/1_kv.py</pre>
+      <div class="callout ok"><b class="k">Thấy dòng này là xong phần chuẩn bị</b><span class="mono small">Qwen3-8B.json  36  8  128  147456  576.0</span><br><span class="small">36 layer × 8 KV head × 128 × 2 (K và V) × 2 byte = 147.456 byte mỗi token.</span></div>
+      <p class="small muted" style="margin:0">Không có Python 3.11+? Mọi lệnh trong guide là <code>llama-server</code>/<code>llama-bench</code> chạy tay được; script chỉ giúp ghi số cho đều.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Model: <code>Qwen/Qwen3-8B-GGUF</code> (Apache-2.0) · 0.6B/1.7B: <code>unsloth/Qwen3-*-GGUF</code></span><button class="next" data-go="kv" type="button">Task 1 · KV →</button></div>
+</section>

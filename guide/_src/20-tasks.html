@@ -1,0 +1,184 @@
+
+<!-- ======================= BỐN CÂU HỎI ======================= -->
+<section class="board" id="kv" data-sec="s3" data-group="Bốn câu hỏi" data-title="1 · KV calculator" style="--c:var(--s3);--ct:var(--s3t)">
+  <style>
+    #kv .grid{display:grid;grid-template-columns:repeat(var(--cols),1fr);grid-template-rows:repeat(var(--rows),1fr);gap:1px;height:calc(var(--u)*17)}
+    #kv .grid i{display:block;border-radius:1px;background:var(--s3);opacity:.85}
+    #kv .grid i.v{background:var(--s4)}
+    #kv .formula{font:600 calc(var(--u)*1.3)/1.5 var(--f-mono);display:flex;flex-wrap:wrap;gap:.3em .5em;align-items:baseline}
+    #kv .formula span{background:var(--tint);border-radius:.35em;padding:.05em .45em}
+    #kv .formula span b{color:var(--c)}
+    #kv .formula em{font-style:normal;color:var(--ink3)}
+    #kv .res{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*.8)}
+    #kv .cmp{display:grid;grid-template-columns:1fr auto auto;gap:.2em 1em;font-size:calc(var(--u)*1.1);align-items:baseline}
+    #kv .cmp b{font-family:var(--f-mono)}
+    #kv .ok{color:var(--ok);font-weight:700}
+    #kv .trap{display:none}
+    #kv.hybrid .trap{display:block}#kv.hybrid .normal{opacity:.25}
+  </style>
+  <div class="head"><div><div class="kick"><b>1</b>20′ · deck phần 03, 05</div><h2>Mỗi token của context tốn bao nhiêu byte bộ nhớ?</h2>
+    <p class="lede">Viết một hàm đọc <code>config.json</code> và trả về bytes/token. Rồi để llama-server tự nói nó cấp phát bao nhiêu ở cùng <code>-c</code>. Hai con số phải khớp; nếu lệch, giải thích vì sao.</p></div></div>
+  <div class="body c13">
+    <div class="col">
+      <span class="lbl">Lệnh (starter tuỳ chọn)</span>
+<pre class="term">python steps/1_kv.py --model models/Qwen3-8B-Q4_K_M.gguf \
+   --config data/configs/Qwen3-8B.json --cache-types f16 q8_0</pre>
+      <span class="lbl">Nhìn vào đâu</span>
+      <ul class="t small">
+        <li>Dòng <code>llama_kv_cache: size = … MiB (… cells, … layers)</code>. Ở b12977 nó chỉ hiện với <code>-v</code>; script đã bật.</li>
+        <li>Llama.cpp in dòng này <b>hai lần</b>: lần đầu 0,00 MiB là lượt thử "fit", lấy lần sau.</li>
+        <li>Đổi <code>-np</code>: tổng KV không đổi, chỉ chia ra cho các slot.</li>
+      </ul>
+      <div class="callout small"><b class="k">GV đã đo</b>Qwen3-0.6B, <code>-c 4096</code>: 448 / 238 / 126 MiB (f16 / q8_0 / q4_0), server báo đúng như vậy.</div>
+    </div>
+    <div class="col" id="kvBox">
+      <div style="display:flex;gap:1em;flex-wrap:wrap;align-items:center"><span class="lbl" style="margin:0">Config</span><div class="chips" id="kvModels"></div></div>
+      <div class="formula normal" id="kvFormula"></div>
+      <div class="body" style="grid-template-columns:1.2fr 1fr;gap:calc(var(--u)*1.4);min-height:0">
+        <div class="col normal">
+          <div class="range"><span>context</span><input type="range" id="kvCtx" min="9" max="15.32" step="0.01" value="12" aria-label="context"><output id="kvCtxO"></output></div>
+          <div style="display:flex;gap:.8em;align-items:center"><span class="small muted">kiểu KV</span><div class="chips" id="kvType"></div></div>
+          <div class="res" id="kvRes"></div>
+          <div class="cmp" id="kvCmp"></div>
+        </div>
+        <div class="col">
+          <span class="small muted normal" id="kvGridCap"></span>
+          <div class="grid normal" id="kvGrid"></div>
+          <div class="callout bad trap"><b class="k">Công thức này không dùng được</b><span id="kvTrapTxt"></span> <a href="#" data-go="start">Deck phần 03</a> có bốn cách các model 2026 cắt KV.</div>
+        </div>
+      </div>
+      <p class="toy" id="kvNote">Mỗi ô = một KV head trong một layer (hàng = layer); K tím, V xanh. 0.6B và 1.7B có KV/token bằng nhau; 4B và 8B cũng vậy.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Ghi vào REPORT: bytes/token của ≥ 3 config, công thức, và một lần đối chiếu với server.</span><button class="next" data-go="prompt" type="button">Task 2 · thứ tự prompt →</button></div>
+</section>
+
+<section class="board" id="prompt" data-sec="s2" data-group="Bốn câu hỏi" data-title="2 · Thứ tự prompt" style="--c:var(--s2);--ct:var(--s2t)">
+  <style>
+    #prompt .strip{display:flex;height:calc(var(--u)*2.6);border-radius:calc(var(--u)*.45);overflow:hidden;border:1px solid var(--line);font:700 calc(var(--u)*.88)/1 var(--f-mono)}
+    #prompt .strip span{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;color:#fff;transition:flex-basis .35s,background .3s}
+    #prompt .strip .hit{background:var(--ok)}#prompt .strip .miss{background:var(--s2)}#prompt .strip .chg{background:var(--bad)}#prompt .strip .gone{background:repeating-linear-gradient(45deg,var(--tint2) 0 6px,var(--tint) 6px 12px);color:var(--ink3)}
+    #prompt .sl{font-size:calc(var(--u)*1.0);color:var(--ink3);margin:.5em 0 .25em;display:flex;justify-content:space-between}
+    #prompt .verdict{display:grid;grid-template-columns:auto 1fr;gap:.15em 1em;align-items:baseline;font-size:calc(var(--u)*1.08);padding:calc(var(--u)*.7) calc(var(--u)*1)}
+    #prompt .guess{display:flex;gap:.5em;flex-wrap:wrap}
+    #prompt .measured{display:none}
+    #prompt.revealed .measured{display:block}
+    #prompt.revealed .gatebtn{display:none}
+    #prompt table{width:100%;border-collapse:collapse;font-size:calc(var(--u)*1.08)}
+    #prompt td,#prompt th{padding:.28em .5em;border-bottom:1px solid var(--line);text-align:right}
+    #prompt th{font-size:.86em;color:var(--ink3);font-weight:600}
+    #prompt td:first-child,#prompt th:first-child{text-align:left}
+    #prompt tr.on td{background:var(--ct)}
+  </style>
+  <div class="head"><div><div class="kick"><b>2</b>25′ · deck phần 05</div><h2>Cùng 3.032 token, chỉ đổi thứ tự: chữ đầu tiên đến chậm hơn bao nhiêu?</h2>
+    <p class="lede">A: khối system + 18 tool ở đầu, giờ + câu hỏi ở cuối. B: giờ ở đầu. 20 lượt mỗi bố cục, một slot. <b>Viết dự đoán vào REPORT trước khi chạy.</b></p></div></div>
+  <div class="body c12">
+    <div class="col">
+      <div style="display:flex;gap:.8em;flex-wrap:wrap;align-items:center"><span class="lbl" style="margin:0">Bố cục</span><div class="chips" id="poLayout"></div></div>
+      <div style="display:flex;gap:.8em;flex-wrap:wrap;align-items:center"><span class="lbl" style="margin:0">Cache kiểu</span><div class="chips" id="poEngine"></div></div>
+      <div>
+        <div class="sl"><span>lượt trước (đang nằm trong cache)</span><span id="poPrevN"></span></div>
+        <div class="strip" id="poPrev"></div>
+        <div class="sl"><span>lượt này</span><span id="poNowN"></span></div>
+        <div class="strip" id="poNow"></div>
+        <div class="sl"><span><i style="display:inline-block;width:.8em;height:.8em;background:var(--ok);border-radius:2px"></i> lấy từ cache · <i style="display:inline-block;width:.8em;height:.8em;background:var(--s2);border-radius:2px"></i> phải prefill lại · <i style="display:inline-block;width:.8em;height:.8em;background:var(--bad);border-radius:2px"></i> token đã đổi</span></div>
+      </div>
+      <div class="card tint verdict" id="poVerdict"></div>
+    </div>
+    <div class="col">
+      <span class="lbl">Lệnh</span>
+<pre class="term">python steps/2_prompt_order.py --model models/Qwen3-8B-Q4_K_M.gguf
+python steps/2_prompt_order.py --model ... --trim-demo   <span class="d"># tuỳ chọn</span></pre>
+      <div class="card gatebtn" style="display:flex;flex-direction:column;gap:.6em">
+        <b>Bạn đoán: B chậm hơn A bao nhiêu lần, và <code>--cache-reuse 256</code> cứu được B không?</b>
+        <div class="guess" id="poGuess"></div>
+        <button class="btn" id="poReveal" type="button" disabled>Chốt dự đoán, xem số GV đo</button>
+      </div>
+      <div class="measured">
+        <span class="lbl">GV đo · Qwen3-0.6B Q4_K_M · MacBook Air M4 · 20 lượt</span>
+        <table><tr><th>biến thể</th><th>TTFT trung vị</th><th>prompt_n</th><th>cache_n</th></tr>
+          <tbody id="poTable"></tbody></table>
+        <div class="callout warn" style="margin-top:.6em"><b class="k">Điều GV không đoán trước</b><span id="poLesson"></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>cache_n = số token server lấy từ cache; prompt_n = số token phải tính lại. Cả hai nằm trong <code>timings</code> của mỗi response.</span><button class="next" data-go="quant" type="button">Task 3 · quant →</button></div>
+</section>
+
+<section class="board" id="quant" data-sec="s5" data-group="Bốn câu hỏi" data-title="3 · Quant ladder + gate" style="--c:var(--s5);--ct:var(--s5t)">
+  <style>
+    #quant table{width:100%;border-collapse:collapse;font-size:calc(var(--u)*1.0)}
+    #quant td,#quant th{padding:.32em .4em;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+    #quant th{font-size:.82em;color:var(--ink3);font-weight:600}
+    #quant td:first-child,#quant th:first-child{text-align:left}
+    #quant .bar{display:inline-block;height:.62em;border-radius:2px;background:var(--c);vertical-align:middle;margin-right:.4em;opacity:.8}
+    #quant .pf{font:800 .86em/1 var(--f-mono);padding:.25em .5em;border-radius:.35em}
+    #quant .pf.p{background:var(--okt);color:var(--ok)}#quant .pf.f{background:var(--badt);color:var(--bad)}#quant .pf.h{background:var(--tint2);color:var(--ink3)}
+    #quant .door{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*.7)}
+    #quant .door>div{border-top:calc(var(--u)*.3) solid var(--dc);padding-top:.45em;font-size:calc(var(--u)*1.05);color:var(--ink2)}
+    #quant .door b{display:block;color:var(--ink);font-family:var(--f-display);font-size:1.1em}
+    @media (max-height:800px){#quant .door>div{font-size:calc(var(--u)*.92);line-height:1.3}#quant .door code{display:none}}
+    #quant .locked .range input{pointer-events:none;opacity:.5}
+  </style>
+  <div class="head"><div><div class="kick"><b>3</b>35′ · deck phần 04</div><h2>Q4_K_M nhanh hơn Q8_0: đổi lại mất gì, và có qua gate không?</h2>
+    <p class="lede">Mỗi bản quant: kích thước, tốc độ decode và prefill (lặp ≥ 3 lần), KLD so với bản 16 bit, điểm 30 task tiếng Việt. <b>Ngưỡng gate viết vào <code>submission/gate.json</code> trước khi đo</b>; script từ chối chạy khi ngưỡng còn trống.</p></div></div>
+  <div class="body" style="grid-template-columns:1fr 1.3fr">
+    <div class="col">
+      <div class="door">
+        <div style="--dc:var(--s5)"><b>Cửa 1 · phân phối</b>mean KLD và % trùng token đầu so với bản 16 bit. <code>llama-perplexity --kl-divergence</code></div>
+        <div style="--dc:var(--ink3)"><b>Cửa 2 · context dài</b>needle ở độ dài đã hứa. Tuỳ chọn trong lab, bắt buộc trước khi ship thật.</div>
+        <div style="--dc:var(--s4)"><b>Cửa 3 · việc thật</b>30 task LogiX tiếng Việt, một đáp án kiểm được mỗi câu.</div>
+      </div>
+      <span class="lbl" style="margin-top:.4em">Đặt ngưỡng, chốt, rồi mới xem bản nào qua</span>
+      <div class="card tint" id="qGate" style="display:flex;flex-direction:column;gap:.45em">
+        <div class="range"><span>mean KLD ≤</span><input type="range" id="gK" min="0.005" max="0.2" step="0.005" value="0.05" aria-label="ngưỡng KLD"><output id="gKo"></output></div>
+        <div class="range"><span>trùng token đầu ≥</span><input type="range" id="gT" min="70" max="99" step="1" value="90" aria-label="ngưỡng top-1"><output id="gTo"></output></div>
+        <div class="range"><span>tụt điểm VN ≤</span><input type="range" id="gV" min="0" max="30" step="1" value="5" aria-label="ngưỡng tụt điểm"><output id="gVo"></output></div>
+        <div style="display:flex;gap:.6em"><button class="btn" id="gLock" type="button">Chốt ngưỡng</button><button class="btn ghost" id="gReset" type="button">Đặt lại</button></div>
+      </div>
+<pre class="term">python steps/3_quant.py --models models/Qwen3-8B-Q4_K_M.gguf models/Qwen3-8B-Q8_0.gguf \
+   --kld-base models/Qwen3-8B-base.kld</pre>
+    </div>
+    <div class="col">
+      <span class="lbl">GV đo · Qwen3-0.6B · MacBook Air M4 · llama-bench ×3</span>
+      <table><tr><th>bản</th><th>GiB</th><th>decode t/s</th><th>prefill t/s</th><th>KLD</th><th>top-1</th><th>VN /30</th><th>gate</th></tr><tbody id="qTable"></tbody></table>
+      <div class="callout" id="qLesson"></div>
+      <p class="toy">KLD trên 16 chunk × 512 token; điểm VN so với BF16 (22/30). Model 0,6B: để thấy cơ chế, không để kết luận về 8B.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Decode nhanh lên, prefill gần như đứng yên: quant weights làm nhỏ thứ decode phải đọc mỗi bước, không làm nhỏ phép tính của prefill.</span><button class="next" data-go="knee" type="button">Task 4 · knee →</button></div>
+</section>
+
+<section class="board" id="knee" data-sec="s1" data-group="Bốn câu hỏi" data-title="4 · Open-loop sweep, knee" style="--c:var(--s1);--ct:var(--s1t)">
+  <style>
+    #knee .sim{position:relative;border-radius:calc(var(--u)*.8);background:var(--tint);overflow:hidden}
+    #knee .sim svg{width:100%;height:100%;display:block}
+    #knee .ro{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*.6)}
+    #knee .ro .stat b{font-size:calc(var(--u)*1.75)}
+    #knee .ro .stat.badv b{color:var(--bad)}
+    #knee .chart{width:100%;height:100%}
+    #knee .ctl{display:grid;grid-template-columns:1fr auto;gap:.5em 1em;align-items:center}
+  </style>
+  <div class="head"><div><div class="kick"><b>4</b>25′ · deck phần 01</div><h2>Tốc độ đến bao nhiêu thì p95 TTFT vượt SLO? Thêm slot dời knee được bao xa?</h2>
+    <p class="lede">Request đến theo nhịp Poisson của riêng nó, không chờ nhau. Với mỗi <code>-np</code>, tăng dần rate và đo p95 TTFT; knee là rate cao nhất còn dưới SLO. <b>Ghi SLO trước khi nhìn số.</b></p></div></div>
+  <div class="body" style="grid-template-columns:1.25fr 1fr;gap:calc(var(--u)*1.6)">
+    <div class="col">
+      <div class="ctl">
+        <div class="range"><span>rate</span><input type="range" id="kRate" min="0.2" max="5" step="0.05" value="1.5" aria-label="tốc độ đến"><output id="kRateO"></output></div>
+        <div class="chips" id="kNp"></div>
+        <div class="chips" id="kLoop"></div>
+        <button class="btn ghost" id="kReset" type="button">↺ chạy lại</button>
+      </div>
+      <div class="sim" style="flex:1;min-height:0"><svg id="kSim" viewBox="0 0 640 250" role="img" aria-label="Mô phỏng hàng chờ: request đến, chờ, vào slot, xong"></svg></div>
+      <div class="ro" id="kRo"></div>
+      <p class="toy">Mô phỏng (không phải số đo): sức chứa mỗi <code>-np</code> chỉnh theo số request/giây GV đo xong được với Qwen3-0.6B (biểu đồ bên phải). Lab đo đường thật của máy bạn.</p>
+    </div>
+    <div class="col">
+      <span class="lbl">GV đo thật · p95 TTFT theo rate · Qwen3-0.6B Q4_K_M · prefix riêng mỗi request</span>
+      <svg class="chart" id="kChart" viewBox="0 0 420 300" role="img" aria-label="Đường p95 TTFT đo được theo rate cho các mức -np"></svg>
+<pre class="term">python steps/4_sweep.py --model models/Qwen3-8B-Q4_K_M.gguf --np 1 2 4
+<span class="d"># --rates 0.05 0.1 0.2 0.4 --n 24  --slo-ttft 2 --prefix shared|unique</span></pre>
+    </div>
+  </div>
+  <div class="foot"><span>Open-loop: máy chậm thì hàng chờ dài ra. Closed-loop: máy chậm thì người dùng giả cũng gửi chậm lại, nên p95 đẹp giả.</span><button class="next" data-go="report" type="button">Viết khuyến nghị →</button></div>
+</section>
