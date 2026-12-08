@@ -1,7 +1,12 @@
 models/
 *.gguf
 *.kld
-results/logs/
+# Keep only the two immutable JSON inputs needed to rebuild the submitted sweep.
+results/logs/*
+!results/logs/sweep-initial.json
+!results/logs/sweep-np4-followup.json
 results/*.kld
 __pycache__/
 .pytest_cache/
+*.day22-backup
+runs/

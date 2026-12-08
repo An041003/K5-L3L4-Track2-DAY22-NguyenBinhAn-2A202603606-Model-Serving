@@ -1,0 +1,6 @@
+{
+  "max_mean_kld": 0.05,
+  "min_same_top_pct": 90,
+  "max_vi_drop_pts": 5,
+  "why": "Giới hạn sai lệch phân phối so với BF16, yêu cầu ít nhất 90% token top-1 trùng và không chấp nhận giảm quá 5 điểm phần trăm trên tác vụ tiếng Việt so với bản lớn nhất trong ladder. Chốt trước khi đo; không nới ngưỡng sau khi xem kết quả."
+}

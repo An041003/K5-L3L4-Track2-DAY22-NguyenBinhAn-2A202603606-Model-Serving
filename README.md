@@ -1,5 +1,9 @@
 # LAB 22 · Serving model bằng số đo
 
+> Bản nộp cá nhân Nguyễn Bình An: xem [HUONG_DAN.md](HUONG_DAN.md) để kiểm tra
+> deliverable, tái dựng sweep từ JSON gốc hoặc tái lập thực nghiệm trong workspace mới.
+> Không chạy benchmark trực tiếp lên bộ evidence đã nộp trong `results/`.
+
 **Câu hỏi của buổi lab: trên laptop của bạn, engine + quant + số slot nào phục vụ Trợ lý Vận hành tốt nhất dưới SLO?**
 
 LogiX-VN là công ty hư cấu; mọi dữ liệu trong repo là synthetic. Model: Qwen3 (Apache-2.0).

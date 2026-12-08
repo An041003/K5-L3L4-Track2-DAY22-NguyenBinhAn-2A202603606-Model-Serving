@@ -1,0 +1,12 @@
+{
+  "tier": "smoke",
+  "ttft_p95_s": 2.0,
+  "itl_s": 0.1,
+  "turns": 20,
+  "repeats": 3,
+  "chunks": 8,
+  "seed": 22,
+  "prediction_source": "Supplied Day22 lab kit; hypotheses recorded before local model measurements, not an independent personal prediction.",
+  "prediction_prompt": "A faster than B because fixed prefix is reused; B:256 may not recover a changed first token.",
+  "prediction_slots": "2 slots may improve throughput over 1; 4 may hurt ITL. Actual knee unknown."
+}
